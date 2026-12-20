@@ -1,0 +1,39 @@
+BusyBridge ERP Source-Available License (Personal & Internal Business Use)
+
+Copyright (c) 2026 shubDani. All Rights Reserved.
+
+1. EXCLUSIVE OWNERSHIP
+   The BusyBridge ERP software, including all source code, documentation, UI
+   designs, assets, and accompanying files in this repository (the "Software"),
+   is the sole and exclusive property of the repository owner ("Author", @shubDani).
+
+2. PERMITTED USE (SELF-USE ONLY)
+   Permission is hereby granted to any individual or organization ("User") to
+   download, inspect, compile, and execute the Software solely for their own
+   personal or internal business operations, free of charge, subject to the
+   conditions below.
+
+3. RESTRICTIONS (NO RESALE OR REDISTRIBUTION)
+   Without prior written permission from the Author, Users may NOT:
+   a) Sell, rent, lease, sublicense, or monetize the Software or any modified
+      version of it as a commercial product or hosted SaaS service;
+   b) Redistribute or publish modified or unmodified copies of the Software as
+      their own software or under a different brand name;
+   c) Remove, obscure, or alter any copyright, ownership, or attribution notice.
+
+4. CONTRIBUTIONS & PULL REQUESTS
+   Users may propose additions, improvements, bug fixes, or removals by creating
+   a branch or fork and submitting a Pull Request ("Contribution").
+   - Submitting a Contribution does not grant write access to this repository.
+   - All Contributions are subject to inspection, testing, and explicit
+     approval by the Author before being merged or removed.
+   - Upon acceptance and merge by the Author, the Contributor grants the Author
+     a perpetual, worldwide, royalty-free, irrevocable license to use, modify,
+     and include the Contribution as part of the Software under this License.
+
+5. DISCLAIMER OF WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM
+   THE USE OF THE SOFTWARE.

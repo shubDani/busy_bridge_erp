@@ -1,0 +1,91 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains codespaces and settings
+.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/flutter_export_environment.sh
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+
+# Symbol processing
+null_safety_examples/
+
+# Local private business data, backups, exports & personal configs
+local_inventory.json
+local_logs.json
+local_packaging_links.json
+auth_security_config.json
+app_theme_config.json
+backups/
+exports/
+scratch/
+skills-lock.json
+.claude/
+
+# Windows-specific
+windows/flutter/ephemeral/
+
+# macOS-specific
+macos/Flutter/ephemeral/
+
+# Linux-specific
+linux/flutter/ephemeral/
+
+# iOS-specific
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/app.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/ephemeral/
+
+# Android-specific
+android/app/build/
+android/build/
+android/.gradle/
+.gradle/
+android/local.properties
+**/local.properties
+
+# Local databases & logs
+local_inventory.json
+local_logs.json
+local_packaging_links.json
+busy_reconciliations.json
+dismissed_duplicates.json
+auth_security_config.json
+app_theme_config.json
+parties_list_cache.json
+party_cache_*.json
+ledger_backfill_progress.json
+busy_party_*.json
+backups/
+exports/
+scratch/
+.claude/
+
