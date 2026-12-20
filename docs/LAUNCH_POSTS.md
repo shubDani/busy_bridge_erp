@@ -8,7 +8,7 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 
 1. Go to **`https://github.com/shubDani/busy_bridge_erp`** → click the **⚙️ Gear icon** next to **About** (top-right):
    - **Description**:
-     `Zero-lock Read-Only SQL bridge, AES-256 encrypted mobile/desktop ledger sync, A4 ST-21 barcode labels & AI OCR for BUSY Accounting (Flutter)`
+     `Zero-lock Read-Only SQL bridge, AES-256 encrypted mobile/desktop ledger sync, all-printer barcode label sheets & AI OCR for BUSY Accounting (Flutter)`
    - **Topics** *(paste one by one)*:
      `busy-accounting`, `flutter`, `erp`, `inventory-management`, `sql-server`, `supabase`, `barcode-scanner`, `aes-256`, `windows-desktop`, `gst-india`, `offline-first`, `pos`
 2. Go to **Settings → General → Social preview → Edit → Upload an image**:
@@ -26,8 +26,8 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 > ✅ **Zero-Lock SQL Bridge** — Strict `SELECT ... WITH (NOLOCK)` queries (<64 ms). Never locks or modifies BUSY.
 > ✅ **100% Mobile Party Ledger Parity** — Multi-year FY merging with client-side **Gzip + AES-256-CBC** encryption over Supabase Realtime.
 > ✅ **Challan vs. Invoice Cross-Check (`Tran3`)** — Prevents double stock deductions automatically.
-> ✅ **Built-in A4 ST-21 Barcode Label Maker & Kiosk Scanner** — 21-up sheets directly from Purchase Bills (with purchase rate privacy protection).
-> ✅ **176 Automated Tests** covering ledger parity, cryptography, PDF rendering, and SQL read-only safety.
+> ✅ **Universal Label Maker & Kiosk Scanner** — Supports ST-8 to ST-65 A4 sheets, Letter, Thermal Rolls (TSC/Zebra/TVS/Brother), POS 58/80mm & custom sizes with persistent defaults, straight from Purchase Bills (purchase rate auto-stripped).
+> ✅ **182 Automated Tests** covering ledger parity, label sheets, cryptography, PDF rendering, and SQL read-only safety.
 >
 > Check it out & drop a ⭐ if you build for Indian MSMEs or offline-first ERPs:
 > 🔗 https://github.com/shubDani/busy_bridge_erp
@@ -49,8 +49,8 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 > - **Strict Read-Only SQL Bridge**: Only runs `SELECT ... WITH (NOLOCK)` with `DEADLOCK_PRIORITY LOW` — tested to guarantee zero write queries and zero counter freezes.
 > - **Client-Side AES-256-CBC Vault**: Ledgers are Gzip-compressed + AES-256 encrypted locally before syncing via 2KB PostgREST-safe chunks to Supabase Realtime.
 > - **10ms Cold Start**: Offline-first local JSON index boots 12,000+ SKUs cleanly without waiting on network calls.
-> - **Hardware-Ready Warehouse Tools**: Precision A4 21-up (ST-21) Code-128 & QR vector PDF labels, camera/USB scanner kiosk, multi-supplier WhatsApp RFQs, and optional AI Invoice OCR.
-> - **176 Passing Tests**: Unit, cryptography, PDF output, and SQL safety suites run on GitHub Actions CI.
+> - **Hardware-Ready Warehouse Tools**: Precision barcode & QR vector PDFs for A4 sheets (ST-8..ST-65), Thermal Rolls, POS 58/80mm & Custom sizes with saved printer defaults, camera/USB scanner kiosk, multi-supplier WhatsApp RFQs, and optional AI Invoice OCR.
+> - **182 Passing Tests**: Unit, cryptography, label geometry, PDF output, and SQL safety suites run on GitHub Actions CI.
 >
 > Repo (Source-Available for self-use, PRs welcome!): https://github.com/shubDani/busy_bridge_erp
 >
@@ -80,10 +80,10 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 
 **Tweet 4/4**:
 > 📦 Plus:
-> • A4 ST-21 (21-up) Barcode & QR PDF Generator
+> • Universal Barcode & QR PDF Generator (ST-8..ST-65, Thermal Rolls, POS & Custom)
 > • Purchase Bill → Label import (auto-strips purchase price)
 > • Offline-first (~10ms startup for 12k+ SKUs)
-> • 176 passing automated tests
+> • 182 passing automated tests
 >
 > Star ⭐ the repo & share it with anyone running BUSY or building B2B Flutter apps:
 > https://github.com/shubDani/busy_bridge_erp
@@ -95,7 +95,7 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 > *BusyBridge ERP — Free Desktop & Mobile Companion for BUSY Accounting* 🚀
 >
 > ✅ View exact BUSY Party Ledgers on Android/iOS (100% FY balance match)
-> ✅ Print A4 21-sticker ST-21 Barcode/QR labels straight from Purchase Bills
+> ✅ Print Barcode/QR labels on ST-21/A4 sheets, Thermal Rolls, or POS printers straight from Purchase Bills
 > ✅ Zero-lock Read-Only connection (BUSY never hangs or gets modified)
 > ✅ AES-256 encrypted cloud sync + WhatsApp Ledger & Bill PDF sharing
 >

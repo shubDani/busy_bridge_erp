@@ -6,14 +6,14 @@
 
 <p align="center">
   <strong>Turn Legacy On-Premise BUSY Accounting Databases into a Blazing-Fast, AES-256 Encrypted, Cross-Platform ERP</strong><br/>
-  <em>Windows Desktop + System Tray • Android &amp; iOS Handhelds • Zero-Lock <code>WITH (NOLOCK)</code> SQL Bridge • ST-21 Barcode Labels • Kiosk Scanner</em>
+  <em>Windows Desktop + System Tray • Android &amp; iOS Handhelds • Zero-Lock <code>WITH (NOLOCK)</code> SQL Bridge • Universal Sticker Sheets &amp; Thermal Printers • Kiosk Scanner</em>
 </p>
 
 <p align="center">
   <a href="https://github.com/shubDani/busy_bridge_erp/actions/workflows/pr_check.yml"><img src="https://github.com/shubDani/busy_bridge_erp/actions/workflows/pr_check.yml/badge.svg?branch=main" alt="PR Quality Check"/></a>
   <a href="https://github.com/shubDani/busy_bridge_erp/stargazers"><img src="https://img.shields.io/github/stars/shubDani/busy_bridge_erp?style=flat&color=F59E0B&label=Stars" alt="GitHub Stars"/></a>
   <a href="https://github.com/shubDani/busy_bridge_erp/network/members"><img src="https://img.shields.io/github/forks/shubDani/busy_bridge_erp?style=flat&color=0EA5E9&label=Forks" alt="GitHub Forks"/></a>
-  <img src="https://img.shields.io/badge/Tests-176%20Passing-16A34A?style=flat" alt="176 Passing Tests"/>
+  <img src="https://img.shields.io/badge/Tests-182%20Passing-16A34A?style=flat" alt="182 Passing Tests"/>
   <img src="https://img.shields.io/badge/Flutter-3.13%2B-02569B?style=flat&logo=flutter&logoColor=white" alt="Flutter"/>
   <img src="https://img.shields.io/badge/BUSY%20SQL-Read--Only%20NOLOCK-CC292B?style=flat&logo=microsoftsqlserver&logoColor=white" alt="SQL Server Read Only"/>
   <img src="https://img.shields.io/badge/Cloud-Supabase%20Realtime-3ECF8E?style=flat&logo=supabase&logoColor=white" alt="Supabase"/>
@@ -58,7 +58,7 @@ Thousands of wholesalers, distributors, and industrial suppliers run **BUSY Acco
 | **Billing Counter Freezes** | Heavy polling locks tables | Strict **Read-Only `WITH (NOLOCK)` + `DEADLOCK_PRIORITY LOW`** queries (<64 ms, 0 table locks) |
 | **Cloud Data Privacy** | Plaintext ledger storage | **Client-Side AES-256-CBC + Gzip** encryption before any ledger leaves your workstation |
 | **Challan → Invoice Double Counting** | Manual reconciliation | Automatic **`Tran3` token cross-referencing** separates pending vs. billed challans |
-| **Barcodes, Kiosk & OCR** | Separate paid add-ons | Built-in **A4 ST-21 Label Maker**, **Warehouse Kiosk Scanner**, and **AI Invoice OCR** |
+| **Barcodes, Kiosk & OCR** | Separate paid add-ons | Built-in **Universal Sticker &amp; Thermal Label Maker** (`ST-8`..`ST-65`, Rolls, POS, Custom), **Kiosk Scanner**, and **AI OCR** |
 | **Internet Outages & Startup Speed** | Slow web dashboards | **Offline-First local JSON engine** — loads 12,000+ SKUs in ~10 ms with zero internet required |
 
 ---
@@ -66,7 +66,7 @@ Thousands of wholesalers, distributors, and industrial suppliers run **BUSY Acco
 ## 🎯 Who Is This Built For?
 
 1. **Wholesalers & B2B Distributors** running BUSY Accounting who want instant mobile/tablet party ledgers, WhatsApp statement PDFs, and live stock visibility on the road.
-2. **Warehouse & Dispatch Teams** needing precision 21-up barcode stickers straight from purchase bills and a fast camera/USB scanner kiosk with role-based PIN locks.
+2. **Warehouse & Dispatch Teams** needing barcode stickers across A4 sheets, thermal barcode rolls, or POS printers straight from purchase bills — plus a fast camera/USB scanner kiosk with role-based PIN locks.
 3. **Flutter & SQL Engineers** looking for a production-tested architecture combining Windows Desktop tray services, read-only MS SQL `NOLOCK` bridges, deterministic PostgREST chunking, and client-side AES-256 sync.
 
 ---
@@ -96,12 +96,12 @@ Thousands of wholesalers, distributors, and industrial suppliers run **BUSY Acco
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🏷️ A4 ST-21 Label Maker &amp; Kiosk Scanner</h3>
+      <h3>🏷️ Universal Label Maker &amp; Kiosk Scanner</h3>
       <ul>
-        <li><b>21-Up Sheet Calibration</b>: Precision 63.5mm × 38.1mm Code-128 &amp; 2D QR sticker layouts with slot-skipping.</li>
+        <li><b>All Sheet &amp; Roll Presets + Custom</b>: Ships with <code>ST-8</code>, <code>ST-12</code>, <code>ST-16</code>, <code>ST-21</code>, <code>ST-24</code>, <code>ST-40</code>, <code>ST-48</code>, <code>ST-65</code>, US Letter 30-Up, Thermal Rolls (<code>50×25</code> 1-Up/2-Up, <code>50×38</code>, <code>75×50</code>, <code>4×6"</code>), POS <code>58mm/80mm</code> &amp; Custom sizes — with persistent <b>Set Default for Next Time</b>.</li>
+        <li><b>All Printer Types Supported</b>: Laser/Inkjet, Thermal Label Printers (TSC, Zebra, TVS, Brother), POS Receipt Printers &amp; direct OS printer routing with slot-skipping and optional cut borders.</li>
         <li><b>Purchase Invoice Import</b>: Import items straight from BUSY Purchase Bills — strictly strips purchase rates from stickers.</li>
-        <li><b>High-Speed Kiosk Terminal</b>: Camera/barcode intake &amp; dispatch terminal with audio-visual feedback.</li>
-        <li><b>Role-Based Access Control</b>: Admin, Warehouse Staff &amp; View-Only Kiosk modes protected by 5,000-round salted SHA-256 PINs.</li>
+        <li><b>High-Speed Kiosk Terminal &amp; RBAC</b>: Camera/barcode intake &amp; dispatch terminal with Admin, Warehouse &amp; View-Only PIN locks.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -195,7 +195,7 @@ flutter run -d windows \
 
 ## 🧪 Automated Test Suite
 
-**176 automated unit, parity, cryptography, PDF, and SQL safety tests** run on every Pull Request and push to `main`:
+**182 automated unit, parity, cryptography, PDF, label-sheet, and SQL safety tests** run on every Pull Request and push to `main`:
 
 ```bash
 dart analyze lib test
@@ -203,12 +203,12 @@ flutter test
 ```
 
 <details>
-<summary><strong>What the 176-test suite verifies</strong></summary>
+<summary><strong>What the 182-test suite verifies</strong></summary>
 
 - **Ledger Parity (`party_ledger_service_test.dart`, `party_closing_balance_parity_test.dart`, `party_ledger_mobile_loading_test.dart`)**: Exact opening/closing balance parity across multi-year FY merges and chunked cloud sync.
 - **Zero-Write SQL Guard (`busy_sql_sync_test.dart`)**: Enforces strict read-only `SELECT` + `WITH (NOLOCK)` query patterns.
 - **Client-Side Vault (`app_crypto_service_test.dart`, `auth_security_test.dart`)**: Verifies AES-256-CBC random-IV round-trips, corruption detection, and 5,000-round salted PIN hashing.
-- **Label Privacy & Units (`purchase_invoice_to_labels_test.dart`, `unit_conversion_test.dart`, `packaging_stock_service_test.dart`)**: Guarantees purchase prices never leak onto stickers and `MTR`/`FEET`/`KG`/`GRAMS` conversions stay exact.
+- **Universal Sheets, Privacy & Units (`label_sheet_presets_test.dart`, `purchase_invoice_to_labels_test.dart`, `unit_conversion_test.dart`, `packaging_stock_service_test.dart`)**: Validates A4/Letter/Thermal/POS geometry, saved printer/sheet defaults, purchase-price privacy, and `MTR`/`FEET`/`KG`/`GRAMS` conversions.
 - **AI OCR & Procurement (`ai_phase3_and_phase4_test.dart`, `catalog_intelligence_test.dart`, `procurement_multi_supplier_test.dart`)**: Brand/material mismatch protection, WhatsApp/PDF RFQ generation, and warehouse Q&A intents.
 
 </details>
@@ -231,7 +231,7 @@ busy_bridge_erp/
 │   ├── utils/                  # Breakpoints, unit conversions & token search
 │   └── widgets/                # Reusable glassmorphic UI & label components
 ├── supabase/migrations/        # Complete PostgreSQL schema & migrations
-├── test/                       # 176 automated unit, parity, crypto, PDF & SQL tests
+├── test/                       # 182 automated unit, parity, crypto, PDF & SQL tests
 └── windows/                    # Windows runner & Inno Setup installer script
 ```
 
