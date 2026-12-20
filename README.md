@@ -2,11 +2,11 @@
   <img src="docs/images/busybridge_hero.png" alt="BusyBridge ERP Hero Banner" width="100%"/>
 </p>
 
-<h1 align="center">BusyBridge ERP</h1>
+<h1 align="center">BusyBridge ERP — Real-Time BUSY SQL Bridge, Encrypted Ledgers &amp; Universal Barcode Label Maker</h1>
 
 <p align="center">
-  <strong>Turn Legacy On-Premise BUSY Accounting Databases into a Blazing-Fast, AES-256 Encrypted, Cross-Platform ERP</strong><br/>
-  <em>Windows Desktop + System Tray • Android &amp; iOS Handhelds • Zero-Lock <code>WITH (NOLOCK)</code> SQL Bridge • Universal Sticker Sheets &amp; Thermal Printers • Kiosk Scanner</em>
+  <strong>Turn Legacy On-Premise BUSY Accounting Databases into a Blazing-Fast, Apple-Glass ERP &amp; Universal Barcode Label Suite</strong><br/>
+  <em>Windows Desktop + System Tray • Android &amp; iOS Handhelds • Zero-Lock <code>WITH (NOLOCK)</code> SQL Bridge • All Sticker Sheets &amp; Thermal/POS Printers • AES-256 Cloud Ledger Sync • Kiosk Scanner</em>
 </p>
 
 <p align="center">
@@ -24,6 +24,7 @@
 <p align="center">
   <a href="#-product-showcase">Preview</a> •
   <a href="#-why-busybridge-erp">Why BusyBridge?</a> •
+  <a href="#-universal-barcode-label-maker-pro">Label Maker Pro</a> •
   <a href="#-standout-features">Features</a> •
   <a href="#-architecture">Architecture</a> •
   <a href="#-3-minute-quick-start">Quick Start</a> •
@@ -43,7 +44,7 @@
 </p>
 
 <p align="center">
-  <em>100% synthetic sample data shown above. Desktop Windows app, AES-256 Mobile Companion, A4 ST-21 21-Up Barcode PDFs, and AI Invoice OCR work together seamlessly.</em>
+  <em>100% synthetic sample data shown above. Modern Apple Glass Windows app, AES-256 Mobile Companion, Universal Barcode &amp; Sticker PDFs (A4 / Thermal / POS), and AI Invoice OCR work together seamlessly.</em>
 </p>
 
 ---
@@ -68,6 +69,18 @@ Thousands of wholesalers, distributors, and industrial suppliers run **BUSY Acco
 1. **Wholesalers & B2B Distributors** running BUSY Accounting who want instant mobile/tablet party ledgers, WhatsApp statement PDFs, and live stock visibility on the road.
 2. **Warehouse & Dispatch Teams** needing barcode stickers across A4 sheets, thermal barcode rolls, or POS printers straight from purchase bills — plus a fast camera/USB scanner kiosk with role-based PIN locks.
 3. **Flutter & SQL Engineers** looking for a production-tested architecture combining Windows Desktop tray services, read-only MS SQL `NOLOCK` bridges, deterministic PostgREST chunking, and client-side AES-256 sync.
+
+---
+
+## 🏷️ Universal Barcode Label Maker Pro
+
+**BusyBridge ERP** doubles as a production-grade industrial barcode &amp; MRP sticker workstation built for real counter &amp; warehouse printing:
+
+- **Every Sticker Sheet &amp; Roll Supported**: Built-in precision templates for **A4** (`ST-8`, `ST-12`, `ST-16`, `ST-21`, `ST-24`, `ST-40`, `ST-48`, `ST-65`), **US Letter** (`Avery 5160`), **Thermal Rolls** (`50×25` 1-Up &amp; 2-Up, `50×38`, `75×50`, `4×6"` for TSC / Zebra / TVS / Rugtek / Brother), **POS Receipt Printers** (`58mm` / `80mm`), plus **Custom mm** layouts.
+- **All Printer Types &amp; Direct OS Routing**: Switch cleanly between **Laser/Inkjet**, **Thermal Barcode**, and **POS Receipt** modes with optional cut-guide borders — save your preferred sheet, printer, and margins as **Default for Next Time**.
+- **Adaptive Dead-Slot Visual Skipper**: Re-use partially peeled sticker sheets effortlessly — tap any slot `#1..N`, skip the first *N* labels or entire rows, or toggle whole-sheet skips with live item placement previews matched to the active sheet/roll format.
+- **Purchase Invoice → Label Import (Price-Safe)**: Pull purchased items straight from BUSY Purchase Bills (`1 sticker/item` default, bulk QR/Barcode toggle) while automatically stripping purchase rates from stickers.
+- **Random &amp; Savable Custom Secret Codes**: Generates clean 4-digit random codes out of the box, or configure &amp; save your own custom alphanumeric pattern/prefix across Label Maker, Inventory, and Purchase Imports.
 
 ---
 

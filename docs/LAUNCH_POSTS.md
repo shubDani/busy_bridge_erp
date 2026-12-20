@@ -8,7 +8,7 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 
 1. Go to **`https://github.com/shubDani/busy_bridge_erp`** → click the **⚙️ Gear icon** next to **About** (top-right):
    - **Description**:
-     `Zero-lock Read-Only SQL bridge, AES-256 encrypted mobile/desktop ledger sync, all-printer barcode label sheets & AI OCR for BUSY Accounting (Flutter)`
+     `Real-time BUSY Accounting SQL Bridge, AES-256 Mobile/Desktop Ledgers & Universal Barcode Label Maker (ST-8..ST-65, Thermal Rolls, POS, Custom) in Flutter`
    - **Topics** *(paste one by one)*:
      `busy-accounting`, `flutter`, `erp`, `inventory-management`, `sql-server`, `supabase`, `barcode-scanner`, `aes-256`, `windows-desktop`, `gst-india`, `offline-first`, `pos`
 2. Go to **Settings → General → Social preview → Edit → Upload an image**:
@@ -39,7 +39,7 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 ## 3. Reddit Post (`r/FlutterDev` / `r/IndianDevelopers`)
 
 **Title**:
-`I built a cross-platform Flutter ERP bridge for legacy MS SQL Accounting DBs — Zero-Lock NOLOCK queries, Client-Side AES-256 Sync, All-Printer Label PDFs & 182 Tests`
+`I built BusyBridge ERP — Real-Time MS SQL Accounting Bridge, Encrypted Ledgers & Universal Barcode Label Maker (ST-8..ST-65, Thermal/POS, Slot Skipper) in Flutter [182 Tests]`
 
 **Body**:
 > Hey everyone! In Indian wholesale & distribution businesses, legacy Windows accounting software (like BUSY on MS SQL Server) is deeply entrenched, yet owners have no clean mobile ledger, warehouse barcode kiosk, or modern inventory workflow without paying for invasive third-party cloud connectors.
@@ -64,7 +64,7 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 > Legacy Windows accounting software runs thousands of wholesale businesses — yet checking a real-time party ledger from your phone or printing barcode labels still feels stuck in 2008.
 >
 > Meet **BusyBridge ERP** ⚡
-> Zero-Lock SQL Bridge + AES-256 Encrypted Cloud Sync + All-Printer Barcode Labels + Kiosk Scanner — built in Flutter.
+> Real-Time Zero-Lock SQL Bridge + AES-256 Cloud Ledgers + Universal Barcode Label Maker Pro (A4 ST-8..ST-65, Thermal Rolls & POS Printers) — built in Flutter.
 >
 > Repo: https://github.com/shubDani/busy_bridge_erp 🧵👇
 

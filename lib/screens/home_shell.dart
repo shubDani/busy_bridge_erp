@@ -66,7 +66,7 @@ const List<_ModuleMeta> _allModules = [
     index: 2,
     title: 'Label Maker Pro',
     shortTitle: 'Labels',
-    subtitle: 'A4 ST-21 barcode sticker sheets & printing',
+    subtitle: 'All A4 sticker sheets, thermal rolls, POS printers & slot skips',
     icon: Icons.print_rounded,
     color: Color(0xFF059669),
     category: 'Core Operations',
