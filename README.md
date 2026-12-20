@@ -13,7 +13,7 @@
   <a href="https://github.com/shubDani/busy_bridge_erp/actions/workflows/pr_check.yml"><img src="https://github.com/shubDani/busy_bridge_erp/actions/workflows/pr_check.yml/badge.svg?branch=main" alt="PR Quality Check"/></a>
   <a href="https://github.com/shubDani/busy_bridge_erp/stargazers"><img src="https://img.shields.io/github/stars/shubDani/busy_bridge_erp?style=flat&color=F59E0B&label=Stars" alt="GitHub Stars"/></a>
   <a href="https://github.com/shubDani/busy_bridge_erp/network/members"><img src="https://img.shields.io/github/forks/shubDani/busy_bridge_erp?style=flat&color=0EA5E9&label=Forks" alt="GitHub Forks"/></a>
-  <img src="https://img.shields.io/badge/Tests-184%20Passing-16A34A?style=flat" alt="184 Passing Tests"/>
+  <img src="https://img.shields.io/badge/Tests-189%20Passing-16A34A?style=flat" alt="189 Passing Tests"/>
   <img src="https://img.shields.io/badge/Flutter-3.13%2B-02569B?style=flat&logo=flutter&logoColor=white" alt="Flutter"/>
   <img src="https://img.shields.io/badge/BUSY%20SQL-Read--Only%20NOLOCK-CC292B?style=flat&logo=microsoftsqlserver&logoColor=white" alt="SQL Server Read Only"/>
   <img src="https://img.shields.io/badge/Cloud-Supabase%20Realtime-3ECF8E?style=flat&logo=supabase&logoColor=white" alt="Supabase"/>
@@ -101,6 +101,7 @@ Thousands of wholesalers, distributors, and industrial suppliers run **BUSY Acco
         <li><b>All Sheet &amp; Roll Presets + Custom</b>: Ships with <code>ST-8</code>, <code>ST-12</code>, <code>ST-16</code>, <code>ST-21</code>, <code>ST-24</code>, <code>ST-40</code>, <code>ST-48</code>, <code>ST-65</code>, US Letter 30-Up, Thermal Rolls (<code>50×25</code> 1-Up/2-Up, <code>50×38</code>, <code>75×50</code>, <code>4×6"</code>), POS <code>58mm/80mm</code> &amp; Custom sizes — with persistent <b>Set Default for Next Time</b>.</li>
         <li><b>All Printer Types &amp; Adaptive Slot-Skipping</b>: Laser/Inkjet, Thermal Label Printers (TSC, Zebra, TVS, Brother), POS Receipt Printers &amp; direct OS printer routing — tap any slot, skip first N labels or rows, or toggle page skips across any sheet/roll format, with optional cut borders.</li>
         <li><b>Purchase Invoice Import</b>: Import items straight from BUSY Purchase Bills — strictly strips purchase rates from stickers.</li>
+        <li><b>Custom &amp; Random Secret Codes</b>: Auto-generates random 4-digit codes by default — or create your own custom alphanumeric/prefix secret code rule and save it for next time across Label Maker, Inventory, and Purchase Imports.</li>
         <li><b>High-Speed Kiosk Terminal &amp; RBAC</b>: Camera/barcode intake &amp; dispatch terminal with Admin, Warehouse &amp; View-Only PIN locks.</li>
       </ul>
     </td>
@@ -195,7 +196,7 @@ flutter run -d windows \
 
 ## 🧪 Automated Test Suite
 
-**184 automated unit, parity, cryptography, PDF, label-sheet, and SQL safety tests** run on every Pull Request and push to `main`:
+**189 automated unit, parity, cryptography, PDF, label-sheet, and SQL safety tests** run on every Pull Request and push to `main`:
 
 ```bash
 dart analyze lib test
@@ -203,7 +204,7 @@ flutter test
 ```
 
 <details>
-<summary><strong>What the 184-test suite verifies</strong></summary>
+<summary><strong>What the 189-test suite verifies</strong></summary>
 
 - **Ledger Parity (`party_ledger_service_test.dart`, `party_closing_balance_parity_test.dart`, `party_ledger_mobile_loading_test.dart`)**: Exact opening/closing balance parity across multi-year FY merges and chunked cloud sync.
 - **Zero-Write SQL Guard (`busy_sql_sync_test.dart`)**: Enforces strict read-only `SELECT` + `WITH (NOLOCK)` query patterns.
@@ -231,7 +232,7 @@ busy_bridge_erp/
 │   ├── utils/                  # Breakpoints, unit conversions & token search
 │   └── widgets/                # Reusable glassmorphic UI & label components
 ├── supabase/migrations/        # Complete PostgreSQL schema & migrations
-├── test/                       # 184 automated unit, parity, crypto, PDF & SQL tests
+├── test/                       # 189 automated unit, parity, crypto, PDF & SQL tests
 └── windows/                    # Windows runner & Inno Setup installer script
 ```
 

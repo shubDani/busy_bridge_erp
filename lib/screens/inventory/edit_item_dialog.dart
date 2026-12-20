@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/models.dart';
+import '../../services/app_settings_service.dart';
 import '../../services/supabase_service.dart';
+import '../../widgets/labels/secret_code_config_dialog.dart';
 import '../../utils/utils.dart';
 
 class EditItemDialog extends StatefulWidget {
@@ -39,7 +41,18 @@ class _EditItemDialogState extends State<EditItemDialog> {
     _mrp = TextEditingController(text: it?.mrp ?? '');
     _hsnCode = TextEditingController(text: it?.hsnCode ?? '');
     _len = TextEditingController(text: it?.length ?? '');
-    _secret = TextEditingController(text: it?.secret ?? '');
+    _secret = TextEditingController(
+      text: (it != null && it.secret.trim().isNotEmpty)
+          ? it.secret
+          : (it == null ? AppSettingsService().generateDefaultSecretCode() : ''),
+    );
+    if (it == null) {
+      AppSettingsService().init().then((_) {
+        if (mounted && _secret.text.trim().isEmpty) {
+          setState(() => _secret.text = AppSettingsService().generateDefaultSecretCode());
+        }
+      });
+    }
     _salePrice = TextEditingController(
       text: (it != null && it.salePrice > 0)
           ? (it.salePrice % 1 == 0
@@ -96,6 +109,29 @@ class _EditItemDialogState extends State<EditItemDialog> {
     _purchasePrice.dispose();
     _packagingFactor.dispose();
     super.dispose();
+  }
+
+  Future<void> _openSecretRuleDialog() async {
+    final settings = AppSettingsService();
+    await settings.init();
+    if (!mounted) return;
+    final res = await showDialog<SecretCodeConfigResult>(
+      context: context,
+      builder: (ctx) => SecretCodeConfigDialog(initialConfig: settings.defaultSecretCodeConfig),
+    );
+    if (res == null || !mounted) return;
+    setState(() => _secret.text = res.generatedCode);
+    if (res.saveAsDefault) {
+      await settings.setSecretCodeConfig(res.config);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Saved Secret Code default: ${res.config.mode.displayName}'),
+          backgroundColor: const Color(0xFF0284C7),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
   }
 
   void _promptAddCodeType() {
@@ -240,12 +276,33 @@ class _EditItemDialogState extends State<EditItemDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _secret,
-                        keyboardType: TextInputType.number,
+                        textCapitalization: TextCapitalization.characters,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
+                          FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9_\-]')),
                         ],
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Secret Code',
+                          suffixIcon: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.casino_rounded, size: 18),
+                                tooltip: 'Generate Random / Default Code',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                                onPressed: () => setState(
+                                  () => _secret.text = AppSettingsService().generateDefaultSecretCode(),
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.tune_rounded, size: 18),
+                                tooltip: 'Custom Secret Code Setup & Save Default',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                                onPressed: _openSecretRuleDialog,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

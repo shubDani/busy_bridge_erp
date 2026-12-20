@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/label_sheet_preset.dart';
+import '../utils/secret_code_helper.dart';
 
 /// Service managing device-level app preferences:
 /// - Master AI Toggle (turn all AI features on/off for this device)
@@ -42,6 +43,10 @@ class AppSettingsService {
   final ValueNotifier<bool> defaultLabelCutBordersNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<LabelSheetPreset?> customLabelSheetNotifier = ValueNotifier<LabelSheetPreset?>(null);
 
+  // 6. Default Secret Code Rule / Custom Code (defaults to random 4-digit code)
+  final ValueNotifier<SecretCodeConfig> defaultSecretCodeConfigNotifier =
+      ValueNotifier<SecretCodeConfig>(SecretCodeConfig.defaultConfig);
+
   File? _configFileOverride;
 
   // Effective status getters (respects master switch)
@@ -66,6 +71,10 @@ class AppSettingsService {
   double get defaultLabelLeftMargin =>
       defaultLabelLeftMarginNotifier.value ?? defaultLabelSheet.defaultLeftMarginMm;
   bool get defaultLabelCutBorders => defaultLabelCutBordersNotifier.value;
+  SecretCodeConfig get defaultSecretCodeConfig => defaultSecretCodeConfigNotifier.value;
+
+  /// Generates a new secret code according to the saved rule (random by default).
+  String generateDefaultSecretCode() => defaultSecretCodeConfigNotifier.value.generate();
 
   @visibleForTesting
   void setConfigFileForTesting(File? file) {
@@ -110,6 +119,14 @@ class AppSettingsService {
         defaultLabelTopMarginNotifier.value = (map['defaultLabelTopMarginMm'] as num?)?.toDouble();
         defaultLabelLeftMarginNotifier.value = (map['defaultLabelLeftMarginMm'] as num?)?.toDouble();
         defaultLabelCutBordersNotifier.value = map['defaultLabelCutBorders'] as bool? ?? false;
+
+        final secretRaw = map['secretCodeConfig'];
+        if (secretRaw is Map<String, dynamic>) {
+          defaultSecretCodeConfigNotifier.value = SecretCodeConfig.fromMap(secretRaw);
+        } else if (secretRaw is Map) {
+          defaultSecretCodeConfigNotifier.value =
+              SecretCodeConfig.fromMap(Map<String, dynamic>.from(secretRaw));
+        }
       }
     } catch (e) {
       debugPrint('AppSettingsService init notice: $e');
@@ -201,6 +218,12 @@ class AppSettingsService {
     await _saveConfig();
   }
 
+  /// Persists the user's custom secret code rule (or random generator setting) for next launch.
+  Future<void> setSecretCodeConfig(SecretCodeConfig config) async {
+    defaultSecretCodeConfigNotifier.value = config;
+    await _saveConfig();
+  }
+
   Future<void> _saveConfig() async {
     try {
       final file = await _getConfigFile();
@@ -222,6 +245,7 @@ class AppSettingsService {
         'defaultLabelCutBorders': defaultLabelCutBordersNotifier.value,
         if (customLabelSheetNotifier.value != null)
           'customLabelSheet': customLabelSheetNotifier.value!.toMap(),
+        'secretCodeConfig': defaultSecretCodeConfigNotifier.value.toMap(),
         'updatedAt': DateTime.now().toIso8601String(),
       };
       await file.writeAsString(jsonEncode(map));

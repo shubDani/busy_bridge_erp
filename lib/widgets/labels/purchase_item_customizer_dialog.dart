@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../services/purchase_invoice_service.dart';
+import '../../services/app_settings_service.dart';
 import '../../services/app_theme_service.dart';
 import '../../utils/utils.dart';
+import 'secret_code_config_dialog.dart';
 
 /// Modal dialog for reviewing and customizing items imported from purchase invoices.
 /// Follows user requirements:
@@ -70,6 +72,29 @@ class _PurchaseItemCustomizerDialogState extends State<PurchaseItemCustomizerDia
       for (int i = 0; i < _items.length; i++) {
         _items[i].stickerQty = 1;
         _qtyControllers[i]?.text = '1';
+      }
+    });
+  }
+
+  Future<void> _autoFillRandomOrCustomCodes() async {
+    final settings = AppSettingsService();
+    await settings.init();
+    if (!mounted) return;
+    final res = await showDialog<SecretCodeConfigResult>(
+      context: context,
+      builder: (ctx) => SecretCodeConfigDialog(initialConfig: settings.defaultSecretCodeConfig),
+    );
+    if (res == null || !mounted) return;
+    if (res.saveAsDefault) {
+      await settings.setSecretCodeConfig(res.config);
+    }
+    setState(() {
+      for (int i = 0; i < _items.length; i++) {
+        if (_items[i].isSelected) {
+          final code = res.config.generate();
+          _items[i].secretCode = code;
+          _secretControllers[i]?.text = code;
+        }
       }
     });
   }
@@ -293,6 +318,18 @@ class _PurchaseItemCustomizerDialogState extends State<PurchaseItemCustomizerDia
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF007AFF).withValues(alpha: 0.12),
                       foregroundColor: const Color(0xFF007AFF),
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    onPressed: _autoFillRandomOrCustomCodes,
+                    icon: const Icon(Icons.casino_rounded, size: 16),
+                    label: const Text('Random / Rule Auto-Fill', style: TextStyle(fontSize: 12)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0284C7).withValues(alpha: 0.12),
+                      foregroundColor: const Color(0xFF0284C7),
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     ),

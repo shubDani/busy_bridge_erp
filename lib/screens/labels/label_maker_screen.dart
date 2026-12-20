@@ -13,6 +13,7 @@ import '../../services/purchase_invoice_service.dart';
 import '../../widgets/labels/purchase_invoice_picker_dialog.dart';
 import '../../widgets/labels/sheet_printer_dialog.dart';
 import '../../widgets/labels/visual_sheet_layout_dialog.dart';
+import '../../widgets/labels/secret_code_config_dialog.dart';
 import '../../utils/utils.dart';
 
 class LabelMakerScreen extends StatefulWidget {
@@ -47,6 +48,7 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
   LabelPrinterType _printerType = LabelPrinterType.laserInkjet;
   String _selectedPrinterName = '';
   bool _showCutBorders = false;
+  SecretCodeConfig _secretConfig = SecretCodeConfig.defaultConfig;
   
   // ==============================================================
   // THE NEW STATE: Remembers exactly which physical slots are dead
@@ -70,7 +72,74 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
       _showCutBorders = _settings.defaultLabelCutBorders;
       _tm.text = _settings.defaultLabelTopMargin.toString();
       _lm.text = _settings.defaultLabelLeftMargin.toString();
+      _secretConfig = _settings.defaultSecretCodeConfig;
+      if (_sec.text.trim().isEmpty) {
+        _sec.text = _secretConfig.generate();
+      }
     });
+  }
+
+  void _regenerateSecretCode() {
+    setState(() {
+      _sec.text = _secretConfig.generate();
+    });
+    _updateLivePreview();
+  }
+
+  Future<void> _openSecretCodeConfigDialog() async {
+    final result = await showDialog<SecretCodeConfigResult>(
+      context: context,
+      builder: (ctx) => SecretCodeConfigDialog(initialConfig: _secretConfig),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _secretConfig = result.config;
+      _sec.text = result.generatedCode;
+    });
+    _updateLivePreview();
+    if (result.saveAsDefault) {
+      await _settings.setSecretCodeConfig(result.config);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Saved Secret Code default: ${result.config.mode.displayName}'),
+          backgroundColor: const Color(0xFF0284C7),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  Widget _buildSecretCodeField({required bool isDense}) {
+    return TextField(
+      controller: _sec,
+      textCapitalization: TextCapitalization.characters,
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9_\-]'))],
+      decoration: InputDecoration(
+        labelText: 'Secret Code',
+        isDense: isDense,
+        suffixIcon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.casino_rounded, size: 18),
+              tooltip: 'Generate Random / Default Code',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              onPressed: _regenerateSecretCode,
+            ),
+            IconButton(
+              icon: const Icon(Icons.tune_rounded, size: 18),
+              tooltip: 'Custom Secret Code Setup & Save Default',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              onPressed: _openSecretCodeConfigDialog,
+            ),
+          ],
+        ),
+      ),
+      onChanged: (_) => _updateLivePreview(),
+    );
   }
 
   void _selectPresetById(String? presetId) {
@@ -236,7 +305,8 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
   }
 
   void _add() {
-    if (_name.text.isEmpty || _sec.text.isEmpty) return;
+    if (_name.text.trim().isEmpty) return;
+    final secretValue = _sec.text.trim().isNotEmpty ? _sec.text.trim().toUpperCase() : _secretConfig.generate();
     setState(() {
       final id = _selectedSourceItem != null && _selectedSourceItem!.name.trim() == _name.text.trim()
           ? _selectedSourceItem!.id
@@ -251,7 +321,7 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
         group: group,
         length: _len.text, 
         codeType: _type, 
-        secret: _sec.text, 
+        secret: secretValue, 
         unit: _unit, 
         mrp: _mrp.text, 
         format: _format, 
@@ -260,7 +330,8 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
       _labelItems.add(newItem);
       _activeItem = newItem; 
       _selectedSourceItem = null;
-      _name.clear(); _len.clear(); _sec.clear(); _mrp.clear(); 
+      _name.clear(); _len.clear(); _mrp.clear();
+      _sec.text = _secretConfig.generate();
       _qty.text = '1'; _hint = '';
     });
   }
@@ -638,7 +709,7 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
                   _selectedSourceItem = item;
                   _name.text = item.name;
                   _type = item.codeType;
-                  _sec.text = item.secret;
+                  _sec.text = item.secret.trim().isNotEmpty ? item.secret : _secretConfig.generate();
                   _mrp.text = item.mrp;
                   _len.text = item.length;
                   _format = item.format;
@@ -694,13 +765,7 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: TextField(
-                      controller: _sec,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: const InputDecoration(labelText: 'Secret Code', isDense: true),
-                      onChanged: (_) => _updateLivePreview(),
-                    ),
+                    child: _buildSecretCodeField(isDense: true),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -748,13 +813,7 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: TextField(
-                      controller: _sec,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: const InputDecoration(labelText: 'Secret Code'),
-                      onChanged: (_) => _updateLivePreview(),
-                    ),
+                    child: _buildSecretCodeField(isDense: false),
                   ),
                 ],
               ),
