@@ -93,11 +93,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 24),
                   ],
 
-                  // 1. App Style & Visual Mode
-                  _buildThemeSection(isMobile),
-                  const SizedBox(height: 20),
-
-                  // 2. Role & Security Access (Admin vs Warehouse Staff)
+                  // 1. Role & Security Access (Admin vs Warehouse Staff)
                   _buildRoleSecuritySection(isMobile),
                   const SizedBox(height: 20),
 
@@ -152,7 +148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                'Visual theme, role-based security permissions & device performance mode',
+                'Role-based security permissions, AI performance & system diagnostics',
                 style: TextStyle(
                   fontSize: 13,
                   color: _themeService.secondaryTextColor,
@@ -177,191 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // ===========================================================================
-  // SECTION 1: APPEARANCE & THEME MODES
-  // ===========================================================================
-  Widget _buildThemeSection(bool isMobile) {
-    return AppleGlassCard(
-      padding: EdgeInsets.all(isMobile ? 14 : 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSectionHeader(
-            icon: Icons.palette_rounded,
-            title: 'Visual Experience & Appearance',
-            subtitle: 'Choose between 6 curated high-contrast light, dark, glass, and atmospheric themes',
-            color: const Color(0xFF8B5CF6),
-          ),
-          const SizedBox(height: 14),
-          ValueListenableBuilder<AppVisualMode>(
-            valueListenable: _themeService.modeNotifier,
-            builder: (context, currentMode, _) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final cols = constraints.maxWidth < 720 ? 3 : 6;
-                      final ratio = constraints.maxWidth < 450 ? 1.08 : 1.25;
-
-                      return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: cols,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                          childAspectRatio: ratio,
-                        ),
-                        itemCount: AppVisualMode.values.length,
-                        itemBuilder: (context, i) {
-                          final mode = AppVisualMode.values[i];
-                          return _buildCompactThemeTile(mode, currentMode == mode, isMobile);
-                        },
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: _themeService.inputFillColor,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: _themeService.borderColor, width: 0.8),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(currentMode.icon, size: 16, color: _themeService.accentColor),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${currentMode.displayName}: ${currentMode.description}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: _themeService.secondaryTextColor,
-                              height: 1.3,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCompactThemeTile(AppVisualMode mode, bool isSelected, bool isMobile) {
-    const activeBorderColor = Color(0xFF007AFF);
-    final cardBg = mode.previewCardColor;
-    final iconColor = mode.previewAccentColor;
-    final textColor = mode.previewTextColor;
-    final palette = mode.paletteColors;
-
-    return InkWell(
-      onTap: () => _themeService.setMode(mode),
-      borderRadius: BorderRadius.circular(12),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: EdgeInsets.symmetric(
-          horizontal: isMobile ? 8 : 10,
-          vertical: isMobile ? 8 : 10,
-        ),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? activeBorderColor : mode.previewBorderColor,
-            width: isSelected ? 2.2 : 0.9,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: activeBorderColor.withValues(alpha: 0.35),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.10),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: 0.18),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(mode.icon, color: iconColor, size: isMobile ? 13 : 15),
-                ),
-                if (isSelected)
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    color: Color(0xFF007AFF),
-                    size: 15,
-                  )
-                else
-                  Icon(
-                    Icons.circle_outlined,
-                    color: textColor.withValues(alpha: 0.35),
-                    size: 13,
-                  ),
-              ],
-            ),
-            Expanded(
-              child: Center(
-                child: Text(
-                  isMobile ? mode.shortName : mode.displayName,
-                  style: TextStyle(
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                    fontSize: isMobile ? 11 : 12,
-                    color: textColor,
-                    letterSpacing: -0.2,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: SizedBox(
-                height: 4.5,
-                child: Row(
-                  children: palette
-                      .map(
-                        (c) => Expanded(
-                          child: Container(color: c),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ===========================================================================
-  // SECTION 2: ROLE & SECURITY ACCESS (ADMIN VS WAREHOUSE STAFF)
+  // SECTION 1: ROLE & SECURITY ACCESS (ADMIN VS WAREHOUSE STAFF)
   // ===========================================================================
   Widget _buildRoleSecuritySection(bool isMobile) {
     return AppleGlassCard(

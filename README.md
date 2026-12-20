@@ -13,7 +13,7 @@
   <a href="https://github.com/shubDani/busy_bridge_erp/actions/workflows/pr_check.yml"><img src="https://github.com/shubDani/busy_bridge_erp/actions/workflows/pr_check.yml/badge.svg?branch=main" alt="PR Quality Check"/></a>
   <a href="https://github.com/shubDani/busy_bridge_erp/stargazers"><img src="https://img.shields.io/github/stars/shubDani/busy_bridge_erp?style=flat&color=F59E0B&label=Stars" alt="GitHub Stars"/></a>
   <a href="https://github.com/shubDani/busy_bridge_erp/network/members"><img src="https://img.shields.io/github/forks/shubDani/busy_bridge_erp?style=flat&color=0EA5E9&label=Forks" alt="GitHub Forks"/></a>
-  <img src="https://img.shields.io/badge/Tests-189%20Passing-16A34A?style=flat" alt="189 Passing Tests"/>
+  <img src="https://img.shields.io/badge/Tests-182%20Passing-16A34A?style=flat" alt="182 Passing Tests"/>
   <img src="https://img.shields.io/badge/Flutter-3.13%2B-02569B?style=flat&logo=flutter&logoColor=white" alt="Flutter"/>
   <img src="https://img.shields.io/badge/BUSY%20SQL-Read--Only%20NOLOCK-CC292B?style=flat&logo=microsoftsqlserver&logoColor=white" alt="SQL Server Read Only"/>
   <img src="https://img.shields.io/badge/Cloud-Supabase%20Realtime-3ECF8E?style=flat&logo=supabase&logoColor=white" alt="Supabase"/>
@@ -196,7 +196,7 @@ flutter run -d windows \
 
 ## 🧪 Automated Test Suite
 
-**189 automated unit, parity, cryptography, PDF, label-sheet, and SQL safety tests** run on every Pull Request and push to `main`:
+**182 automated unit, parity, cryptography, PDF, label-sheet, and SQL safety tests** run on every Pull Request and push to `main`:
 
 ```bash
 dart analyze lib test
@@ -204,7 +204,7 @@ flutter test
 ```
 
 <details>
-<summary><strong>What the 189-test suite verifies</strong></summary>
+<summary><strong>What the 182-test suite verifies</strong></summary>
 
 - **Ledger Parity (`party_ledger_service_test.dart`, `party_closing_balance_parity_test.dart`, `party_ledger_mobile_loading_test.dart`)**: Exact opening/closing balance parity across multi-year FY merges and chunked cloud sync.
 - **Zero-Write SQL Guard (`busy_sql_sync_test.dart`)**: Enforces strict read-only `SELECT` + `WITH (NOLOCK)` query patterns.
@@ -232,7 +232,7 @@ busy_bridge_erp/
 │   ├── utils/                  # Breakpoints, unit conversions & token search
 │   └── widgets/                # Reusable glassmorphic UI & label components
 ├── supabase/migrations/        # Complete PostgreSQL schema & migrations
-├── test/                       # 189 automated unit, parity, crypto, PDF & SQL tests
+├── test/                       # 182 automated unit, parity, crypto, PDF & SQL tests
 └── windows/                    # Windows runner & Inno Setup installer script
 ```
 

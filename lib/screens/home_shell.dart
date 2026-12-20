@@ -106,7 +106,7 @@ const List<_ModuleMeta> _allModules = [
     index: 6,
     title: 'Settings & Security',
     shortTitle: 'Settings',
-    subtitle: 'Appearance, Admin PIN, Role Access & AI Performance',
+    subtitle: 'Admin PIN, Role Access, AI & System Updates',
     icon: Icons.settings_rounded,
     color: Color(0xFF64748B),
     category: 'System & Preferences',

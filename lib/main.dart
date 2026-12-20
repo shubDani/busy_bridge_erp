@@ -52,7 +52,7 @@ void main() async {
   }
   await SupabaseService().init(); // Properly await initialization
   await AuthSecurityService().init(); // Initialize Role & Security Permissions
-  await AppThemeService().init(); // Initialize 3-Way Apple Visual Themes (Normal, Dark, Glass)
+  await AppThemeService().init(); // Initialize unified Modern Apple Glass theme
   await AppSettingsService().init(); // Initialize Device Settings & AI Toggle
 
   // On Desktop (Windows), initialize BUSY SQL background sync service & ensure Windows auto-start
@@ -249,17 +249,12 @@ class _BusyBridgeAppState extends State<BusyBridgeApp>
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<AppVisualMode>(
-      valueListenable: AppThemeService().modeNotifier,
-      builder: (context, visualMode, _) {
-        return MaterialApp(
-          navigatorKey: _navigatorKey,
-          title: 'BusyBridge ERP',
-          debugShowCheckedModeBanner: false,
-          theme: AppThemeService().currentTheme,
-          home: const HomeShell(),
-        );
-      },
+    return MaterialApp(
+      navigatorKey: _navigatorKey,
+      title: 'BusyBridge ERP',
+      debugShowCheckedModeBanner: false,
+      theme: AppThemeService().currentTheme,
+      home: const HomeShell(),
     );
   }
 }
