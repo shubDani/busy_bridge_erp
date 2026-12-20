@@ -12,6 +12,7 @@ import '../../services/app_settings_service.dart';
 import '../../services/purchase_invoice_service.dart';
 import '../../widgets/labels/purchase_invoice_picker_dialog.dart';
 import '../../widgets/labels/sheet_printer_dialog.dart';
+import '../../widgets/labels/visual_sheet_layout_dialog.dart';
 import '../../utils/utils.dart';
 
 class LabelMakerScreen extends StatefulWidget {
@@ -80,7 +81,6 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
       _printerType = next.recommendedPrinter;
       _tm.text = next.defaultTopMarginMm.toString();
       _lm.text = next.defaultLeftMarginMm.toString();
-      _skippedSlots.clear();
     });
   }
 
@@ -123,9 +123,6 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
     );
     if (result == null || !mounted) return;
     setState(() {
-      if (result.preset.id != _activePreset.id) {
-        _skippedSlots.clear();
-      }
       _activePreset = result.preset;
       _customPreset = result.customPreset;
       _printerType = result.printerType;
@@ -383,147 +380,37 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
   }
 
   // ==============================================================
-  // THE NEW UI: The Visual Grid Layout Editor
+  // THE ADAPTIVE UI: Visual Grid Layout & Skip Editor for ALL Sheets & Printers
   // ==============================================================
-  void _openLayoutEditor() {
-    int totalItems = _labelItems.fold<int>(0, (sum, i) => sum + i.stock.toInt());
-    if (totalItems == 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please add items to the sheet first!'), backgroundColor: Colors.orange));
-      return;
-    }
-
-    showDialog(
+  Future<void> _openLayoutEditor() async {
+    final result = await showDialog<VisualSheetLayoutResult>(
       context: context,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            // Recalculate where items will fall based on current skips
-            List<int> usedSlots = [];
-            int currentSlot = 0;
-            int itemsPlaced = 0;
-            
-            while (itemsPlaced < totalItems) {
-              if (!_skippedSlots.contains(currentSlot)) {
-                usedSlots.add(currentSlot);
-                itemsPlaced++;
-              }
-              currentSlot++;
-            }
-            
-            final perPage = _activePreset.labelsPerPage;
-            // Calculate how many pages we need to show
-            int totalPages = ((currentSlot == 0 ? 0 : currentSlot - 1) ~/ perPage) + 1;
-            totalPages += 1; // Always show one extra empty page so they can skip future slots
-
-            return AlertDialog(
-              title: Text(
-                '🎛️ Visual Sheet Editor (${_activePreset.shortName})',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              content: SizedBox(
-                width: ResponsiveLayout.dialogWidth(context, maxWidth: 650),
-                height: ResponsiveLayout.dialogHeight(context, maxHeight: 680),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${_activePreset.name} — Click any slot below to mark it as "Missing/Used". Labels flow around dead slots!',
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: totalPages,
-                        itemBuilder: (c, pIndex) {
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 24.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _activePreset.isContinuousRoll
-                                      ? 'Roll Strip / Row ${pIndex + 1}'
-                                      : 'Paper Sheet ${pIndex + 1}',
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.blue),
-                                ),
-                                const SizedBox(height: 8),
-                                Container(
-                                  decoration: BoxDecoration(color: Colors.grey[200], border: Border.all(color: Colors.grey)),
-                                  padding: const EdgeInsets.all(8),
-                                  child: GridView.builder(
-                                    shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: _activePreset.columns,
-                                      childAspectRatio: _activePreset.aspectRatio.clamp(0.4, 3.5),
-                                      crossAxisSpacing: 4,
-                                      mainAxisSpacing: 4,
-                                    ),
-                                    itemCount: perPage,
-                                    itemBuilder: (c, slotIndex) {
-                                      int absoluteSlot = (pIndex * perPage) + slotIndex;
-                                      bool isSkipped = _skippedSlots.contains(absoluteSlot);
-                                      bool isUsed = usedSlots.contains(absoluteSlot);
-                                      
-                                      return InkWell(
-                                        onTap: () {
-                                          setDialogState(() {
-                                            if (isSkipped) {
-                                              _skippedSlots.remove(absoluteSlot);
-                                            } else {
-                                              _skippedSlots.add(absoluteSlot);
-                                            }
-                                          });
-                                          // Update the parent screen so the dashboard numbers update
-                                          setState(() {}); 
-                                        },
-                                        child: AnimatedContainer(
-                                          duration: const Duration(milliseconds: 200),
-                                          decoration: BoxDecoration(
-                                            color: isSkipped ? Colors.red[100] : (isUsed ? Colors.blue[100] : Colors.white),
-                                            border: Border.all(color: isSkipped ? Colors.red : (isUsed ? Colors.blue : Colors.grey)),
-                                            borderRadius: BorderRadius.circular(4)
-                                          ),
-                                          child: Center(
-                                            child: isSkipped 
-                                              ? const Icon(Icons.close, color: Colors.red, size: 28)
-                                              : (isUsed 
-                                                  ? const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.print, color: Colors.blue, size: 18), Text('Print', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 11))])
-                                                  : const Text('Empty', style: TextStyle(color: Colors.grey, fontSize: 11))),
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  ),
-                                )
-                              ]
-                            ),
-                          );
-                        }
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F172A), foregroundColor: Colors.white),
-                  onPressed: () {
-                    setDialogState(() => _skippedSlots.clear());
-                    setState(() {});
-                  },
-                  child: const Text('Reset All Skips'),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Done'),
-                ),
-              ],
-            );
-          }
-        );
-      }
+      builder: (ctx) => VisualSheetLayoutDialog(
+        labelItems: _labelItems,
+        initialPreset: _activePreset,
+        customPreset: _customPreset,
+        initialPrinterType: _printerType,
+        initialSkippedSlots: _skippedSlots,
+      ),
     );
+    if (result == null || !mounted) return;
+
+    final sheetChanged = result.preset.id != _activePreset.id;
+    setState(() {
+      _activePreset = result.preset;
+      _printerType = result.printerType;
+      _skippedSlots
+        ..clear()
+        ..addAll(result.skippedSlots);
+      if (sheetChanged) {
+        _tm.text = result.preset.defaultTopMarginMm.toString();
+        _lm.text = result.preset.defaultLeftMarginMm.toString();
+      }
+    });
+
+    if (result.saveAsDefault) {
+      await _saveCurrentAsDefault();
+    }
   }
 
   void _openPdfPreview() async {

@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:busy_bridge_erp/models/models.dart';
 import 'package:busy_bridge_erp/services/app_settings_service.dart';
 import 'package:busy_bridge_erp/services/label_pdf_service.dart';
+import 'package:busy_bridge_erp/widgets/labels/visual_sheet_layout_dialog.dart';
 
 void main() {
   group('LabelSheetPresets Catalog & Geometry Tests', () {
@@ -204,6 +206,98 @@ void main() {
         AppSettingsService().setConfigFileForTesting(null);
         await tempDir.delete(recursive: true);
       }
+    });
+  });
+
+  group('VisualSheetLayoutDialog Adaptive Sheet & Skip Tests', () {
+    testWidgets('Adapts grid, Skip +1 Row, and slot skips across ST-21, ST-65, and Thermal Roll', (tester) async {
+      VisualSheetLayoutResult? capturedResult;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  capturedResult = await showDialog<VisualSheetLayoutResult>(
+                    context: context,
+                    builder: (_) => VisualSheetLayoutDialog(
+                      labelItems: [
+                        ItemModel(
+                          id: 'i1',
+                          name: 'TEST BOLT',
+                          length: '10',
+                          codeType: 'AA',
+                          secret: '11',
+                          unit: 'PCS',
+                          mrp: '100',
+                          format: 'QR',
+                          stock: 2,
+                        ),
+                      ],
+                      initialPreset: LabelSheetPresets.st21,
+                      customPreset: LabelSheetPresets.customDefault,
+                      initialPrinterType: LabelPrinterType.laserInkjet,
+                      initialSkippedSlots: const {},
+                    ),
+                  );
+                },
+                child: const Text('Open Editor'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open Editor'));
+      await tester.pumpAndSettle();
+
+      // Initially ST-21 (3 cols x 7 rows)
+      expect(find.text('Skip +1 Row (3)'), findsOneWidget);
+      expect(find.text('Paper Sheet 1 (ST-21 (21-Up))'), findsOneWidget);
+
+      // Switch to ST-65 (5 cols x 13 rows) inside the editor
+      await tester.tap(find.byKey(const ValueKey('vis_sheet_st_21')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('ST-65').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Skip +1 Row (5)'), findsOneWidget);
+      expect(find.text('210×297 mm • 5×13 (65/pg)'), findsOneWidget);
+
+      // Skip first row (5 slots)
+      await tester.tap(find.text('Skip +1 Row (5)'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Skip #1'), findsOneWidget);
+      expect(find.text('Skip #5'), findsOneWidget);
+
+      // Apply & verify skipped slots returned
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+
+      expect(capturedResult, isNotNull);
+      expect(capturedResult!.preset.id, equals('st_65'));
+      expect(capturedResult!.skippedSlots, equals({0, 1, 2, 3, 4}));
+    });
+
+    testWidgets('Opens cleanly with empty queue for Thermal 2-Up roll and lets user pre-skip', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: VisualSheetLayoutDialog(
+            labelItems: const [],
+            initialPreset: LabelSheetPresets.byId('thermal_50x25_2up'),
+            customPreset: LabelSheetPresets.customDefault,
+            initialPrinterType: LabelPrinterType.thermalRoll,
+            initialSkippedSlots: const {0},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Roll Unit / Strip 1'), findsOneWidget);
+      expect(find.text('Skip #1'), findsOneWidget);
+      expect(find.text('Skip +1 Row (2)'), findsOneWidget);
     });
   });
 }
