@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../models/models.dart';
+import '../utils/app_storage_helper.dart';
 import 'supabase_service.dart';
 
 /// Status of a proposed stock rebalance
@@ -157,17 +157,7 @@ class PackagingStockService {
   Future<void> ensureInitialized() async {
     if (_initialized) return;
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      _linksFile = File('${dir.path}/local_packaging_links.json');
-
-      if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-        try {
-          final cwdFile = File('local_packaging_links.json');
-          if (await cwdFile.exists() && !(await _linksFile!.exists())) {
-            await cwdFile.copy(_linksFile!.path);
-          }
-        } catch (_) {}
-      }
+      _linksFile = await AppStorageHelper.getDataFile('local_packaging_links.json');
 
       if (await _linksFile!.exists()) {
         final content = await _linksFile!.readAsString();

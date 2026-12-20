@@ -27,7 +27,7 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 > ✅ **100% Mobile Party Ledger Parity** — Multi-year FY merging with client-side **Gzip + AES-256-CBC** encryption over Supabase Realtime.
 > ✅ **Challan vs. Invoice Cross-Check (`Tran3`)** — Prevents double stock deductions automatically.
 > ✅ **Universal Label Maker & Kiosk Scanner** — Supports ST-8 to ST-65 A4 sheets, Letter, Thermal Rolls (TSC/Zebra/TVS/Brother), POS 58/80mm & custom sizes with persistent defaults and visual dead-slot skipping across every format, straight from Purchase Bills (purchase rate auto-stripped).
-> ✅ **182 Automated Tests** covering ledger parity, label sheets & slot skipping, cryptography, PDF rendering, and SQL read-only safety.
+> ✅ **185 Automated Tests** covering ledger parity, label sheets & slot skipping, onboarding & auth isolation, cryptography, PDF rendering, and SQL read-only safety.
 >
 > Check it out & drop a ⭐ if you build for Indian MSMEs or offline-first ERPs:
 > 🔗 https://github.com/shubDani/busy_bridge_erp
@@ -39,7 +39,7 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 ## 3. Reddit Post (`r/FlutterDev` / `r/IndianDevelopers`)
 
 **Title**:
-`I built BusyBridge ERP — Real-Time MS SQL Accounting Bridge, Encrypted Ledgers & Universal Barcode Label Maker (ST-8..ST-65, Thermal/POS, Slot Skipper) in Flutter [182 Tests]`
+`I built BusyBridge ERP — Real-Time MS SQL Accounting Bridge, Encrypted Ledgers & Universal Barcode Label Maker (ST-8..ST-65, Thermal/POS, Slot Skipper) in Flutter [185 Tests]`
 
 **Body**:
 > Hey everyone! In Indian wholesale & distribution businesses, legacy Windows accounting software (like BUSY on MS SQL Server) is deeply entrenched, yet owners have no clean mobile ledger, warehouse barcode kiosk, or modern inventory workflow without paying for invasive third-party cloud connectors.
@@ -50,7 +50,7 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 > - **Client-Side AES-256-CBC Vault**: Ledgers are Gzip-compressed + AES-256 encrypted locally before syncing via 2KB PostgREST-safe chunks to Supabase Realtime.
 > - **10ms Cold Start**: Offline-first local JSON index boots 12,000+ SKUs cleanly without waiting on network calls.
 > - **Hardware-Ready Warehouse Tools**: Precision barcode & QR vector PDFs for A4 sheets (ST-8..ST-65), Thermal Rolls, POS 58/80mm & Custom sizes with adaptive dead-slot skipping and saved printer defaults, camera/USB scanner kiosk, multi-supplier WhatsApp RFQs, and optional AI Invoice OCR.
-> - **182 Passing Tests**: Unit, cryptography, label geometry, visual skip editor, PDF output, and SQL safety suites run on GitHub Actions CI.
+> - **185 Passing Tests**: Unit, cryptography, label geometry, visual skip editor, onboarding auth, PDF output, and SQL safety suites run on GitHub Actions CI.
 >
 > Repo (Source-Available for self-use, PRs welcome!): https://github.com/shubDani/busy_bridge_erp
 >
@@ -83,7 +83,7 @@ Use these ready-to-share posts and GitHub repository settings to drive organic s
 > • Universal Barcode & QR PDF Generator (ST-8..ST-65, Thermal Rolls, POS & Custom + visual skip editor)
 > • Purchase Bill → Label import (auto-strips purchase price)
 > • Offline-first (~10ms startup for 12k+ SKUs)
-> • 182 passing automated tests
+> • 185 passing automated tests
 >
 > Star ⭐ the repo & share it with anyone running BUSY or building B2B Flutter apps:
 > https://github.com/shubDani/busy_bridge_erp

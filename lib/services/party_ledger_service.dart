@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import '../models/models.dart';
+import '../utils/app_storage_helper.dart';
 import 'app_crypto_service.dart';
 import 'busy_sql_sync_service.dart';
 import 'supabase_service.dart';
@@ -1590,21 +1590,11 @@ foreach (\$r in \$dsSundries.Tables[0].Rows) {
   // ---------------------------------------------------------------------------
   Future<File> _getPartyCacheFile(String partyName) async {
     final sanitized = partyName.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_').toLowerCase();
-    try {
-      final dir = await getApplicationDocumentsDirectory();
-      return File('${dir.path}/party_cache_$sanitized.json');
-    } catch (_) {
-      return File('party_cache_$sanitized.json');
-    }
+    return AppStorageHelper.getDataFile('party_cache_$sanitized.json');
   }
 
   Future<File> _getPartiesListCacheFile() async {
-    try {
-      final dir = await getApplicationDocumentsDirectory();
-      return File('${dir.path}/parties_list_cache.json');
-    } catch (_) {
-      return File('parties_list_cache.json');
-    }
+    return AppStorageHelper.getDataFile('parties_list_cache.json');
   }
 
   Future<void> _savePartiesToDiskCache(List<PartySummary> parties) async {
@@ -2542,12 +2532,7 @@ foreach (\$r in \$ds.Tables[0].Rows) {
   }
 
   Future<File> _getBackfillProgressFile() async {
-    try {
-      final dir = await getApplicationDocumentsDirectory();
-      return File('${dir.path}/ledger_backfill_progress.json');
-    } catch (_) {
-      return File('ledger_backfill_progress.json');
-    }
+    return AppStorageHelper.getDataFile('ledger_backfill_progress.json');
   }
 
   /// Parses raw BUSY SQL or disk-cached JSON map into high-level LivePartyLedgerResult

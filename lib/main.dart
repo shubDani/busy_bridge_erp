@@ -2,14 +2,15 @@ import 'dart:io';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:tray_manager/tray_manager.dart' hide Image;
 import 'package:tray_manager/tray_manager.dart' as tray_api show Image;
 import 'package:window_manager/window_manager.dart';
 
 import 'screens/home_shell.dart';
+import 'screens/onboarding/startup_wizard_screen.dart';
 import 'services/supabase_service.dart';
 import 'services/supabase_config.dart';
+import 'services/cloud_account_service.dart';
 import 'services/busy_sql_sync_service.dart';
 import 'services/auth_security_service.dart';
 import 'services/app_theme_service.dart';
@@ -39,17 +40,13 @@ void main() async {
       }
     });
   }
-  if (SupabaseConfig.isConfigured) {
-    try {
-      await Supabase.initialize(
-        url: SupabaseConfig.url,
-        // ignore: deprecated_member_use
-        anonKey: SupabaseConfig.anonKey,
-      );
-    } catch (e) {
-      debugPrint("Supabase Initialization Warning: $e");
-    }
+  await SupabaseConfig.loadSavedConfig();
+  try {
+    await SupabaseConfig.initializeIfConfigured();
+  } catch (e) {
+    debugPrint("Supabase Initialization Warning: $e");
   }
+  await CloudAccountService().init(); // Remember per-device authorized User ID
   await SupabaseService().init(); // Properly await initialization
   await AuthSecurityService().init(); // Initialize Role & Security Permissions
   await AppThemeService().init(); // Initialize unified Modern Apple Glass theme
@@ -249,12 +246,21 @@ class _BusyBridgeAppState extends State<BusyBridgeApp>
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: _navigatorKey,
-      title: 'BusyBridge ERP',
-      debugShowCheckedModeBanner: false,
-      theme: AppThemeService().currentTheme,
-      home: const HomeShell(),
+    return ValueListenableBuilder<CloudAccountState>(
+      valueListenable: CloudAccountService().stateNotifier,
+      builder: (context, account, _) {
+        return MaterialApp(
+          navigatorKey: _navigatorKey,
+          title: 'BusyBridge ERP',
+          debugShowCheckedModeBanner: false,
+          theme: AppThemeService().currentTheme,
+          home: account.setupCompleted
+              ? const HomeShell()
+              : StartupWizardScreen(
+                  onCompleted: () {},
+                ),
+        );
+      },
     );
   }
 }

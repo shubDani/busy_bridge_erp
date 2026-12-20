@@ -1,13 +1,17 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../services/app_settings_service.dart';
 import '../../services/app_theme_service.dart';
 import '../../services/app_update_service.dart';
 import '../../services/auth_security_service.dart';
+import '../../services/cloud_account_service.dart';
+import '../../services/supabase_config.dart';
 import '../../services/supabase_service.dart';
 import '../../utils/responsive_layout.dart';
 import '../../widgets/apple_glass_card.dart';
 import '../../widgets/app_update_dialog.dart';
+import '../onboarding/startup_wizard_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   final void Function(int index)? onNavigate;
@@ -93,6 +97,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 24),
                   ],
 
+                  // 0. Device Cloud Account, Supabase Connection & Setup Guide
+                  _buildCloudAccountSection(isMobile),
+                  const SizedBox(height: 20),
+
                   // 1. Role & Security Access (Admin vs Warehouse Staff)
                   _buildRoleSecuritySection(isMobile),
                   const SizedBox(height: 20),
@@ -114,6 +122,135 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildCloudAccountSection(bool isMobile) {
+    return ValueListenableBuilder<CloudAccountState>(
+      valueListenable: CloudAccountService().stateNotifier,
+      builder: (context, account, _) {
+        final isCloud = account.isCloudMode && SupabaseConfig.isConfigured;
+        return AppleGlassCard(
+          padding: EdgeInsets.all(isMobile ? 14 : 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildSectionHeader(
+                icon: Icons.cloud_done_rounded,
+                title: 'Device Account & Supabase Cloud',
+                subtitle: 'Your remembered software User ID, mobile pairing code & BUSY/Cloud setup guide',
+                color: const Color(0xFF0284C7),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: _themeService.inputFillColor,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: _themeService.borderColor),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          isCloud ? Icons.verified_user_rounded : Icons.computer_rounded,
+                          color: isCloud ? const Color(0xFF16A34A) : const Color(0xFF64748B),
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            account.displayName.isNotEmpty
+                                ? '${account.displayName}${account.email.isNotEmpty ? " (${account.email})" : ""}'
+                                : 'No User ID configured yet',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5,
+                              color: _themeService.primaryTextColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      isCloud
+                          ? 'Cloud Endpoint: ${SupabaseConfig.url}'
+                          : 'Offline Local Mode — setup cloud anytime for iOS & Android sync',
+                      style: TextStyle(fontSize: 11.5, color: _themeService.secondaryTextColor),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (isCloud)
+                    FilledButton.tonalIcon(
+                      icon: const Icon(Icons.qr_code_2_rounded, size: 17),
+                      label: const Text('Copy Mobile Setup Code (iOS / Android)'),
+                      onPressed: () {
+                        final code = SupabaseConfig.exportMobilePairingBundle(email: account.email);
+                        Clipboard.setData(ClipboardData(text: code));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Copied Mobile Pairing Code! Paste it in Step 1 on your iPhone/Android.'),
+                            backgroundColor: Color(0xFF0284C7),
+                          ),
+                        );
+                      },
+                    ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.menu_book_rounded, size: 17),
+                    label: const Text('Setup Wizard & Guide'),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => StartupWizardScreen(
+                            allowCancelToApp: true,
+                            onCompleted: () => Navigator.pop(context),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.logout_rounded, size: 17, color: Color(0xFFDC2626)),
+                    label: const Text('Switch User / Sign Out', style: TextStyle(color: Color(0xFFDC2626))),
+                    onPressed: () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: const Text('Switch User ID?'),
+                          content: const Text(
+                            'This will sign out the current User ID and clear local cached data on this device so a different user can sign in cleanly. Your cloud data in Supabase remains safe.',
+                          ),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626), foregroundColor: Colors.white),
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: const Text('Sign Out & Switch'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirmed == true) {
+                        await CloudAccountService().signOutAndSwitchUser(clearLocalData: true);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

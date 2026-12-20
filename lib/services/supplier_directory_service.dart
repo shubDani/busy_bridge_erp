@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import '../models/models.dart';
+import '../utils/app_storage_helper.dart';
 
 class SupplierDirectoryService {
   static final SupplierDirectoryService _instance = SupplierDirectoryService._internal();
@@ -36,8 +36,7 @@ class SupplierDirectoryService {
 
     _initCompleter = Completer<void>();
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      _file = File('${dir.path}/suppliers_directory.json');
+      _file = await AppStorageHelper.getDataFile('suppliers_directory.json');
 
       if (await _file!.exists()) {
         final str = await _file!.readAsString();

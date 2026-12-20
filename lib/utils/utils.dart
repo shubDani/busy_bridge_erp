@@ -4,6 +4,7 @@ import 'unit_helper.dart';
 export 'responsive_layout.dart';
 export 'unit_helper.dart';
 export 'secret_code_helper.dart';
+export 'app_storage_helper.dart';
 export '../widgets/app_logo.dart';
 
 class SearchHelper {

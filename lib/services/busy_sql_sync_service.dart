@@ -5,9 +5,9 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../models/models.dart';
+import '../utils/app_storage_helper.dart';
 import 'party_ledger_service.dart';
 import 'supabase_service.dart';
 import 'windows_startup_service.dart';
@@ -381,7 +381,7 @@ class BusySqlSyncService {
       autoStartWithWindows: _config.autoStartWithWindows,
     );
 
-    final dir = await getApplicationDocumentsDirectory();
+    final dir = await AppStorageHelper.getDataDirectory();
     final configFile = File('${dir.path}/busy_sql_config.json');
     final activityFile = File('${dir.path}/busy_sync_activity.json');
     await configFile.writeAsString(
@@ -793,7 +793,7 @@ try {
   Future<void> _persistChangeTrackingVersion() async {
     if (_lastChangeTrackingVersion == null) return;
     try {
-      final dir = await getApplicationDocumentsDirectory();
+      final dir = await AppStorageHelper.getDataDirectory();
       final configFile = File('${dir.path}/busy_sql_config.json');
       final tempFile = File('${dir.path}/busy_sql_config.json.tmp');
 
@@ -817,7 +817,7 @@ try {
   /// Loads configuration from local persistent storage
   Future<void> loadConfig() async {
     try {
-      final dir = await getApplicationDocumentsDirectory();
+      final dir = await AppStorageHelper.getDataDirectory();
       await _loadActivity(File('${dir.path}/busy_sync_activity.json'));
       final file = File('${dir.path}/busy_sql_config.json');
       if (await file.exists()) {
@@ -843,12 +843,12 @@ try {
           _config = loaded;
         }
       } else {
-        // Try auto-detecting from local BUSY Server.Txt if no config exists yet
+        // Pre-populate LAN Server.Txt values only, keeping Auto-Sync OFF until user connects/syncs in Setup
         final detected = autoDetectLanConfig();
         if (detected != null) {
           _config = detected.copyWith(
-            isAutoSyncEnabled: true,
-            autoStartWithWindows: true,
+            isAutoSyncEnabled: false,
+            autoStartWithWindows: false,
           );
           await saveConfig(_config);
         }
@@ -903,7 +903,7 @@ try {
   }
 
   Future<void> _recordActivity(List<BusySyncActivity> incoming) async {
-    final dir = await getApplicationDocumentsDirectory();
+    final dir = await AppStorageHelper.getDataDirectory();
     final file = File('${dir.path}/busy_sync_activity.json');
     await _loadActivity(file);
     final cutoff = DateTime.now().subtract(const Duration(hours: 2));
@@ -969,7 +969,7 @@ try {
     }
 
     try {
-      final dir = await getApplicationDocumentsDirectory();
+      final dir = await AppStorageHelper.getDataDirectory();
       final file = File('${dir.path}/busy_sql_config.json');
       // Atomic write: write to temp file then rename
       final tempFile = File('${dir.path}/busy_sql_config.json.tmp');

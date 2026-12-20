@@ -13,7 +13,7 @@
   <a href="https://github.com/shubDani/busy_bridge_erp/actions/workflows/pr_check.yml"><img src="https://github.com/shubDani/busy_bridge_erp/actions/workflows/pr_check.yml/badge.svg?branch=main" alt="PR Quality Check"/></a>
   <a href="https://github.com/shubDani/busy_bridge_erp/stargazers"><img src="https://img.shields.io/github/stars/shubDani/busy_bridge_erp?style=flat&color=F59E0B&label=Stars" alt="GitHub Stars"/></a>
   <a href="https://github.com/shubDani/busy_bridge_erp/network/members"><img src="https://img.shields.io/github/forks/shubDani/busy_bridge_erp?style=flat&color=0EA5E9&label=Forks" alt="GitHub Forks"/></a>
-  <img src="https://img.shields.io/badge/Tests-182%20Passing-16A34A?style=flat" alt="182 Passing Tests"/>
+  <img src="https://img.shields.io/badge/Tests-185%20Passing-16A34A?style=flat" alt="185 Passing Tests"/>
   <img src="https://img.shields.io/badge/Flutter-3.13%2B-02569B?style=flat&logo=flutter&logoColor=white" alt="Flutter"/>
   <img src="https://img.shields.io/badge/BUSY%20SQL-Read--Only%20NOLOCK-CC292B?style=flat&logo=microsoftsqlserver&logoColor=white" alt="SQL Server Read Only"/>
   <img src="https://img.shields.io/badge/Cloud-Supabase%20Realtime-3ECF8E?style=flat&logo=supabase&logoColor=white" alt="Supabase"/>
@@ -165,7 +165,7 @@ flowchart LR
 1. **Zero Write Mutations to BUSY**: Every SQL query is read-only (`SELECT` only). Automated CI tests assert zero `INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `TRUNCATE`, or `EXEC` statements.
 2. **Client-Side AES-256 Vault**: Financial statements and party directories are Gzip-compressed and encrypted with AES-256-CBC + random 16-byte IV (`AppCryptoService`) **before** leaving your PC — Supabase never stores plaintext party ledgers.
 3. **2KB PostgREST Chunking**: Large multi-year ledgers are split deterministically below PostgreSQL's 2,704-byte B-tree limit so even high-volume B2B accounts sync reliably.
-4. **No Hardcoded Credentials**: Supabase URL/keys and encryption seeds are supplied at runtime via `--dart-define`. See [SECURITY.md](SECURITY.md) for disclosure guidelines.
+4. **No Hardcoded Credentials & Per-User Isolation**: Every user enters their own Supabase URL/key and creates their own Supabase Auth **User ID & Password** directly inside the **First-Run Start Screen** (or via `--dart-define`), with PostgreSQL `auth.uid()` Row-Level Security. See [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -190,11 +190,18 @@ flutter run -d windows   # Windows Desktop
 flutter run -d android   # Android Device / Emulator
 ```
 
-<details>
-<summary><strong>3. Optional: Enable Cloud Sync & Customize Company Details</strong></summary>
+### 3. Guided First-Run Setup (Inside the App!)
+On first launch, BusyBridge opens the **4-Step Setup Start Screen** — no manual recompiling required:
+1. **Connect Supabase Cloud** *(paste URL, Anon Key & AES-256 Seed — or click **Copy Setup SQL** right inside the screen)*
+2. **Create / Sign In Your User ID & Password** *(authorized by Supabase Auth & remembered per device)*
+3. **Sync Data from BUSY (Windows) / Pull Cloud (Android & iOS)** *(copy a 1-paste `BB-PAIR-1:...` pairing code to link your phones in 10 seconds!)*
+4. **Launch BusyBridge ERP** — read the full walkthrough in [**Cloud, Auth & iOS/Android Setup Guide**](docs/CLOUD_AND_MOBILE_SETUP_GUIDE.md).
 
-1. Run the SQL migrations in [`supabase/migrations/`](supabase/migrations/) inside your Supabase SQL Editor (starting with [`20261001000000_initial_schema.sql`](supabase/migrations/20261001000000_initial_schema.sql)).
-2. Launch with your own `--dart-define` credentials (see [`.env.example`](.env.example)):
+<details>
+<summary><strong>Optional: Build-Time --dart-define & Custom Company PDFs</strong></summary>
+
+1. Alternatively, run the SQL migrations in [`supabase/migrations/`](supabase/migrations/) inside your Supabase SQL Editor (starting with [`20261001000000_initial_schema.sql`](supabase/migrations/20261001000000_initial_schema.sql) and ending with [`20261220000000_user_auth_rls_and_setup.sql`](supabase/migrations/20261220000000_user_auth_rls_and_setup.sql)).
+2. Or pass build-time defaults via `--dart-define` (see [`.env.example`](.env.example)):
 ```bash
 flutter run -d windows \
   --dart-define=SUPABASE_URL=https://your-project-id.supabase.co \
@@ -209,7 +216,7 @@ flutter run -d windows \
 
 ## 🧪 Automated Test Suite
 
-**182 automated unit, parity, cryptography, PDF, label-sheet, and SQL safety tests** run on every Pull Request and push to `main`:
+**185 automated unit, parity, cryptography, PDF, label-sheet, onboarding, and SQL safety tests** run on every Pull Request and push to `main`:
 
 ```bash
 dart analyze lib test
@@ -217,7 +224,7 @@ flutter test
 ```
 
 <details>
-<summary><strong>What the 182-test suite verifies</strong></summary>
+<summary><strong>What the 185-test suite verifies</strong></summary>
 
 - **Ledger Parity (`party_ledger_service_test.dart`, `party_closing_balance_parity_test.dart`, `party_ledger_mobile_loading_test.dart`)**: Exact opening/closing balance parity across multi-year FY merges and chunked cloud sync.
 - **Zero-Write SQL Guard (`busy_sql_sync_test.dart`)**: Enforces strict read-only `SELECT` + `WITH (NOLOCK)` query patterns.
@@ -245,7 +252,7 @@ busy_bridge_erp/
 │   ├── utils/                  # Breakpoints, unit conversions & token search
 │   └── widgets/                # Reusable glassmorphic UI & label components
 ├── supabase/migrations/        # Complete PostgreSQL schema & migrations
-├── test/                       # 182 automated unit, parity, crypto, PDF & SQL tests
+├── test/                       # 185 automated unit, parity, crypto, PDF & SQL tests
 └── windows/                    # Windows runner & Inno Setup installer script
 ```
 
@@ -277,6 +284,7 @@ Because BusyBridge ERP is not signed for the Apple App Store, `Runner.ipa` must 
 
 ## 📖 Deep-Dive Documentation
 
+- [**Cloud, User Auth & iOS/Android Mobile Setup Guide**](docs/CLOUD_AND_MOBILE_SETUP_GUIDE.md)
 - [**BUSY SQL Real-Time Sync Architecture**](docs/BUSY_SQL_REALTIME_SYNC.md)
 - [**Party Ledger & Financial Accounts Guide**](docs/PARTY_LEDGER_ACCOUNTS_GUIDE.md)
 - [**Multi-PC LAN & Auto-Start Setup**](docs/MULTI_PC_LAN_SETUP.md)

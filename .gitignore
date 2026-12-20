@@ -84,6 +84,9 @@ parties_list_cache.json
 party_cache_*.json
 ledger_backfill_progress.json
 busy_party_*.json
+cloud_connection.json
+device_account.json
+BusyBridgeERP/
 backups/
 exports/
 scratch/

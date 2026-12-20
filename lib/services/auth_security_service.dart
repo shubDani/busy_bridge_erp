@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
+import '../utils/app_storage_helper.dart';
 
 enum UserRole {
   admin,          // Full unrestricted access: Ledgers, Prices, Stock edits, BUSY Sync, Settings
@@ -123,23 +123,9 @@ class AuthSecurityService {
     try {
       File? foundFile;
 
-      // 1. Try getApplicationDocumentsDirectory
-      try {
-        final dir = await getApplicationDocumentsDirectory();
-        final docFile = File('${dir.path}/$_configFileName');
-        if (await docFile.exists()) {
-          foundFile = docFile;
-        }
-      } catch (_) {}
-
-      // 2. Try current working directory fallback
-      if (foundFile == null) {
-        try {
-          final localFile = File('${Directory.current.path}/$_configFileName');
-          if (await localFile.exists()) {
-            foundFile = localFile;
-          }
-        } catch (_) {}
+      final docFile = await AppStorageHelper.getDataFile(_configFileName);
+      if (await docFile.exists()) {
+        foundFile = docFile;
       }
 
       if (foundFile != null) {
@@ -201,21 +187,11 @@ class AuthSecurityService {
     };
     final jsonStr = jsonEncode(data);
 
-    // Save to Documents directory
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/$_configFileName');
+      final file = await AppStorageHelper.getDataFile(_configFileName);
       await file.writeAsString(jsonStr, flush: true);
     } catch (e) {
-      debugPrint('Documents directory save notice: $e');
-    }
-
-    // Save to local working directory fallback
-    try {
-      final localFile = File('${Directory.current.path}/$_configFileName');
-      await localFile.writeAsString(jsonStr, flush: true);
-    } catch (e) {
-      debugPrint('Local directory save notice: $e');
+      debugPrint('App storage save notice: $e');
     }
   }
 

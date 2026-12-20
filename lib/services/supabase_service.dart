@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/models.dart';
@@ -229,6 +228,38 @@ class SupabaseService {
     await _ensureInitialized();
   }
 
+  /// Re-connects Supabase Realtime and performs an immediate sync (e.g. after Onboarding Step 1/2).
+  Future<CloudSyncResult> reconnectCloud() async {
+    await _ensureInitialized();
+    try {
+      await _realtimeChannel?.unsubscribe();
+    } catch (_) {}
+    _realtimeChannel = null;
+    return _initSupabaseSync();
+  }
+
+  /// Clears in-memory items, logs & realtime subscriptions when switching accounts on a device.
+  Future<void> clearInMemoryForAccountSwitch() async {
+    await _ensureInitialized();
+    try {
+      await _realtimeChannel?.unsubscribe();
+    } catch (_) {}
+    _realtimeChannel = null;
+    _cloudConnected = false;
+    _cloudSyncStatusController.add(false);
+    _items = [];
+    _logs = [];
+    _dismissedDuplicatePairs.clear();
+    _busyReconciliations.clear();
+    _pendingRealtimeItems.clear();
+    _pendingRealtimeItemDeletes.clear();
+    _pendingRealtimeLogs.clear();
+    _pendingRealtimeLogDeletes.clear();
+    _itemsController.add(const []);
+    _logsController.add(const []);
+    _busyReconController.add(const []);
+  }
+
   /// Resolves the persistent writable file paths for the current platform (iOS, Android, Windows, etc.)
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
@@ -236,25 +267,11 @@ class SupabaseService {
 
     _initCompleter = Completer<void>();
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      _dbFile = File('${dir.path}/local_inventory.json');
-      _logsFile = File('${dir.path}/local_logs.json');
-      _dismissedFile = File('${dir.path}/dismissed_duplicates.json');
-      _busyReconFile = File('${dir.path}/busy_reconciliations.json');
-
-      // For Windows/macOS/Linux development: migrate existing local files if they exist in CWD
-      if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-        try {
-          final cwdDb = File('local_inventory.json');
-          if (await cwdDb.exists() && !(await _dbFile!.exists())) {
-            await cwdDb.copy(_dbFile!.path);
-          }
-          final cwdLogs = File('local_logs.json');
-          if (await cwdLogs.exists() && !(await _logsFile!.exists())) {
-            await cwdLogs.copy(_logsFile!.path);
-          }
-        } catch (_) {}
-      }
+      final dir = await AppStorageHelper.getDataDirectory();
+      _dbFile = File('${dir.path}${Platform.pathSeparator}local_inventory.json');
+      _logsFile = File('${dir.path}${Platform.pathSeparator}local_logs.json');
+      _dismissedFile = File('${dir.path}${Platform.pathSeparator}dismissed_duplicates.json');
+      _busyReconFile = File('${dir.path}${Platform.pathSeparator}busy_reconciliations.json');
 
       // Step 1: Load local data instantly from disk (0.01s - zero delay for user)
       await _loadData();

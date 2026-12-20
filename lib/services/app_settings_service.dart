@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
+import '../utils/app_storage_helper.dart';
 import '../models/label_sheet_preset.dart';
 import '../utils/secret_code_helper.dart';
 
@@ -256,11 +256,6 @@ class AppSettingsService {
 
   Future<File> _getConfigFile() async {
     if (_configFileOverride != null) return _configFileOverride!;
-    try {
-      final dir = await getApplicationDocumentsDirectory();
-      return File('${dir.path}/app_settings.json');
-    } catch (_) {
-      return File('app_settings.json');
-    }
+    return AppStorageHelper.getDataFile('app_settings.json');
   }
 }
