@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
+import '../models/label_sheet_preset.dart';
 
 /// Service managing device-level app preferences:
 /// - Master AI Toggle (turn all AI features on/off for this device)
@@ -31,6 +32,18 @@ class AppSettingsService {
   // 4. In-App Updates auto-check on startup
   final ValueNotifier<bool> autoCheckUpdatesNotifier = ValueNotifier<bool>(true);
 
+  // 5. Default Sticker Sheet & Printer Configuration (persists across restarts)
+  final ValueNotifier<String> defaultLabelSheetIdNotifier = ValueNotifier<String>(LabelSheetPresets.st21Id);
+  final ValueNotifier<LabelPrinterType> defaultLabelPrinterTypeNotifier =
+      ValueNotifier<LabelPrinterType>(LabelPrinterType.laserInkjet);
+  final ValueNotifier<String> defaultLabelPrinterNameNotifier = ValueNotifier<String>('');
+  final ValueNotifier<double?> defaultLabelTopMarginNotifier = ValueNotifier<double?>(null);
+  final ValueNotifier<double?> defaultLabelLeftMarginNotifier = ValueNotifier<double?>(null);
+  final ValueNotifier<bool> defaultLabelCutBordersNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<LabelSheetPreset?> customLabelSheetNotifier = ValueNotifier<LabelSheetPreset?>(null);
+
+  File? _configFileOverride;
+
   // Effective status getters (respects master switch)
   bool get isAiEnabled => aiEnabledNotifier.value;
   bool get isFewMode => isFewModeNotifier.value;
@@ -41,6 +54,24 @@ class AppSettingsService {
   bool get isAiBillScannerEnabled => isAiEnabled && aiBillScannerEnabledNotifier.value;
   bool get isLowPowerMode => lowPowerModeNotifier.value;
   bool get isAutoCheckUpdates => autoCheckUpdatesNotifier.value;
+
+  LabelSheetPreset get defaultLabelSheet => LabelSheetPresets.byId(
+        defaultLabelSheetIdNotifier.value,
+        customOverride: customLabelSheetNotifier.value,
+      );
+  LabelPrinterType get defaultLabelPrinterType => defaultLabelPrinterTypeNotifier.value;
+  String get defaultLabelPrinterName => defaultLabelPrinterNameNotifier.value;
+  double get defaultLabelTopMargin =>
+      defaultLabelTopMarginNotifier.value ?? defaultLabelSheet.defaultTopMarginMm;
+  double get defaultLabelLeftMargin =>
+      defaultLabelLeftMarginNotifier.value ?? defaultLabelSheet.defaultLeftMarginMm;
+  bool get defaultLabelCutBorders => defaultLabelCutBordersNotifier.value;
+
+  @visibleForTesting
+  void setConfigFileForTesting(File? file) {
+    _configFileOverride = file;
+    _initialized = false;
+  }
 
   bool _initialized = false;
 
@@ -61,6 +92,24 @@ class AppSettingsService {
         aiBillScannerEnabledNotifier.value = map['aiBillScannerEnabled'] as bool? ?? !isFewModeNotifier.value;
         lowPowerModeNotifier.value = map['lowPowerMode'] as bool? ?? false;
         autoCheckUpdatesNotifier.value = map['autoCheckUpdates'] as bool? ?? true;
+
+        final customRaw = map['customLabelSheet'];
+        if (customRaw is Map<String, dynamic>) {
+          customLabelSheetNotifier.value = LabelSheetPreset.fromMap(customRaw);
+        } else if (customRaw is Map) {
+          customLabelSheetNotifier.value = LabelSheetPreset.fromMap(Map<String, dynamic>.from(customRaw));
+        }
+
+        final savedSheetId = map['defaultLabelSheetId']?.toString();
+        if (savedSheetId != null && savedSheetId.isNotEmpty) {
+          defaultLabelSheetIdNotifier.value = savedSheetId;
+        }
+        defaultLabelPrinterTypeNotifier.value =
+            LabelPrinterTypeX.fromId(map['defaultLabelPrinterType']?.toString());
+        defaultLabelPrinterNameNotifier.value = map['defaultLabelPrinterName']?.toString() ?? '';
+        defaultLabelTopMarginNotifier.value = (map['defaultLabelTopMarginMm'] as num?)?.toDouble();
+        defaultLabelLeftMarginNotifier.value = (map['defaultLabelLeftMarginMm'] as num?)?.toDouble();
+        defaultLabelCutBordersNotifier.value = map['defaultLabelCutBorders'] as bool? ?? false;
       }
     } catch (e) {
       debugPrint('AppSettingsService init notice: $e');
@@ -127,6 +176,31 @@ class AppSettingsService {
     await _saveConfig();
   }
 
+  /// Persists the user's preferred default sticker sheet, printer mode/device, margins & cut guides.
+  Future<void> setLabelDefaults({
+    required String sheetId,
+    required LabelPrinterType printerType,
+    String printerName = '',
+    double? topMarginMm,
+    double? leftMarginMm,
+    bool showCutBorders = false,
+    LabelSheetPreset? customSheet,
+  }) async {
+    if (customSheet != null) {
+      customLabelSheetNotifier.value = customSheet.copyWith(
+        id: LabelSheetPresets.customId,
+        category: LabelSheetCategory.custom,
+      );
+    }
+    defaultLabelSheetIdNotifier.value = sheetId;
+    defaultLabelPrinterTypeNotifier.value = printerType;
+    defaultLabelPrinterNameNotifier.value = printerName;
+    defaultLabelTopMarginNotifier.value = topMarginMm;
+    defaultLabelLeftMarginNotifier.value = leftMarginMm;
+    defaultLabelCutBordersNotifier.value = showCutBorders;
+    await _saveConfig();
+  }
+
   Future<void> _saveConfig() async {
     try {
       final file = await _getConfigFile();
@@ -140,6 +214,14 @@ class AppSettingsService {
         'aiBillScannerEnabled': aiBillScannerEnabledNotifier.value,
         'lowPowerMode': lowPowerModeNotifier.value,
         'autoCheckUpdates': autoCheckUpdatesNotifier.value,
+        'defaultLabelSheetId': defaultLabelSheetIdNotifier.value,
+        'defaultLabelPrinterType': defaultLabelPrinterTypeNotifier.value.id,
+        'defaultLabelPrinterName': defaultLabelPrinterNameNotifier.value,
+        'defaultLabelTopMarginMm': defaultLabelTopMarginNotifier.value,
+        'defaultLabelLeftMarginMm': defaultLabelLeftMarginNotifier.value,
+        'defaultLabelCutBorders': defaultLabelCutBordersNotifier.value,
+        if (customLabelSheetNotifier.value != null)
+          'customLabelSheet': customLabelSheetNotifier.value!.toMap(),
         'updatedAt': DateTime.now().toIso8601String(),
       };
       await file.writeAsString(jsonEncode(map));
@@ -149,6 +231,7 @@ class AppSettingsService {
   }
 
   Future<File> _getConfigFile() async {
+    if (_configFileOverride != null) return _configFileOverride!;
     try {
       final dir = await getApplicationDocumentsDirectory();
       return File('${dir.path}/app_settings.json');

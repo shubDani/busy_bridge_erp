@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:barcode_widget/barcode_widget.dart' as bw;
 import '../../models/models.dart';
@@ -7,8 +8,10 @@ import '../../services/supabase_service.dart';
 import '../../services/label_pdf_service.dart';
 import '../../services/party_bill_pdf_service.dart';
 import '../../services/app_theme_service.dart';
+import '../../services/app_settings_service.dart';
 import '../../services/purchase_invoice_service.dart';
 import '../../widgets/labels/purchase_invoice_picker_dialog.dart';
+import '../../widgets/labels/sheet_printer_dialog.dart';
 import '../../utils/utils.dart';
 
 class LabelMakerScreen extends StatefulWidget {
@@ -20,6 +23,7 @@ class LabelMakerScreen extends StatefulWidget {
 
 class _LabelMakerScreenState extends State<LabelMakerScreen> {
   final SupabaseService _dbService = SupabaseService();
+  final AppSettingsService _settings = AppSettingsService();
   final List<ItemModel> _labelItems = [];
 
   final _name = TextEditingController();
@@ -36,11 +40,104 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
   final Set<String> _codeTypes = {'AA', 'MD'};
   ItemModel? _activeItem;
   ItemModel? _selectedSourceItem;
+
+  LabelSheetPreset _activePreset = LabelSheetPresets.st21;
+  LabelSheetPreset _customPreset = LabelSheetPresets.customDefault;
+  LabelPrinterType _printerType = LabelPrinterType.laserInkjet;
+  String _selectedPrinterName = '';
+  bool _showCutBorders = false;
   
   // ==============================================================
   // THE NEW STATE: Remembers exactly which physical slots are dead
   // ==============================================================
   final Set<int> _skippedSlots = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLabelDefaults();
+  }
+
+  Future<void> _loadLabelDefaults() async {
+    await _settings.init();
+    if (!mounted) return;
+    setState(() {
+      _customPreset = _settings.customLabelSheetNotifier.value ?? LabelSheetPresets.customDefault;
+      _activePreset = _settings.defaultLabelSheet;
+      _printerType = _settings.defaultLabelPrinterType;
+      _selectedPrinterName = _settings.defaultLabelPrinterName;
+      _showCutBorders = _settings.defaultLabelCutBorders;
+      _tm.text = _settings.defaultLabelTopMargin.toString();
+      _lm.text = _settings.defaultLabelLeftMargin.toString();
+    });
+  }
+
+  void _selectPresetById(String? presetId) {
+    if (presetId == null) return;
+    final next = LabelSheetPresets.byId(presetId, customOverride: _customPreset);
+    setState(() {
+      _activePreset = next;
+      _printerType = next.recommendedPrinter;
+      _tm.text = next.defaultTopMarginMm.toString();
+      _lm.text = next.defaultLeftMarginMm.toString();
+      _skippedSlots.clear();
+    });
+  }
+
+  Future<void> _saveCurrentAsDefault() async {
+    final tm = double.tryParse(_tm.text) ?? _activePreset.defaultTopMarginMm;
+    final lm = double.tryParse(_lm.text) ?? _activePreset.defaultLeftMarginMm;
+    await _settings.setLabelDefaults(
+      sheetId: _activePreset.id,
+      printerType: _printerType,
+      printerName: _selectedPrinterName,
+      topMarginMm: tm,
+      leftMarginMm: lm,
+      showCutBorders: _showCutBorders,
+      customSheet: _activePreset.id == LabelSheetPresets.customId ? _activePreset : _customPreset,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Saved ${_activePreset.shortName} (${_printerType.shortLabel}) as default for next time!',
+        ),
+        backgroundColor: const Color(0xFF0284C7),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  Future<void> _openSheetAndPrinterDialog() async {
+    final result = await showDialog<SheetPrinterConfigResult>(
+      context: context,
+      builder: (ctx) => SheetPrinterConfigDialog(
+        initialPreset: _activePreset,
+        initialCustomPreset: _customPreset,
+        initialPrinterType: _printerType,
+        initialPrinterName: _selectedPrinterName,
+        initialTopMarginMm: double.tryParse(_tm.text) ?? _activePreset.defaultTopMarginMm,
+        initialLeftMarginMm: double.tryParse(_lm.text) ?? _activePreset.defaultLeftMarginMm,
+        initialShowCutBorders: _showCutBorders,
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      if (result.preset.id != _activePreset.id) {
+        _skippedSlots.clear();
+      }
+      _activePreset = result.preset;
+      _customPreset = result.customPreset;
+      _printerType = result.printerType;
+      _selectedPrinterName = result.printerName;
+      _showCutBorders = result.showCutBorders;
+      _tm.text = result.topMarginMm.toString();
+      _lm.text = result.leftMarginMm.toString();
+    });
+    if (result.saveAsDefault) {
+      await _saveCurrentAsDefault();
+    }
+  }
 
   @override
   void dispose() {
@@ -313,19 +410,25 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
               currentSlot++;
             }
             
+            final perPage = _activePreset.labelsPerPage;
             // Calculate how many pages we need to show
-            int totalPages = ((currentSlot == 0 ? 0 : currentSlot - 1) ~/ 21) + 1;
+            int totalPages = ((currentSlot == 0 ? 0 : currentSlot - 1) ~/ perPage) + 1;
             totalPages += 1; // Always show one extra empty page so they can skip future slots
 
             return AlertDialog(
-              title: const Text('🎛️ Visual Sticker Sheet Editor', style: TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(
+                '🎛️ Visual Sheet Editor (${_activePreset.shortName})',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               content: SizedBox(
                 width: ResponsiveLayout.dialogWidth(context, maxWidth: 650),
                 height: ResponsiveLayout.dialogHeight(context, maxHeight: 680),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Click on any physical slot below to mark it as "Missing/Used". Your labels will automatically flow around the dead slots!'),
+                    Text(
+                      '${_activePreset.name} — Click any slot below to mark it as "Missing/Used". Labels flow around dead slots!',
+                    ),
                     const SizedBox(height: 12),
                     Expanded(
                       child: ListView.builder(
@@ -336,7 +439,12 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Paper Sheet ${pIndex + 1}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.blue)),
+                                Text(
+                                  _activePreset.isContinuousRoll
+                                      ? 'Roll Strip / Row ${pIndex + 1}'
+                                      : 'Paper Sheet ${pIndex + 1}',
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.blue),
+                                ),
                                 const SizedBox(height: 8),
                                 Container(
                                   decoration: BoxDecoration(color: Colors.grey[200], border: Border.all(color: Colors.grey)),
@@ -344,15 +452,15 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
                                   child: GridView.builder(
                                     shrinkWrap: true,
                                     physics: const NeverScrollableScrollPhysics(),
-                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 3, 
-                                      childAspectRatio: 63.5 / 38.1,
+                                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: _activePreset.columns,
+                                      childAspectRatio: _activePreset.aspectRatio.clamp(0.4, 3.5),
                                       crossAxisSpacing: 4,
-                                      mainAxisSpacing: 4
+                                      mainAxisSpacing: 4,
                                     ),
-                                    itemCount: 21,
+                                    itemCount: perPage,
                                     itemBuilder: (c, slotIndex) {
-                                      int absoluteSlot = (pIndex * 21) + slotIndex;
+                                      int absoluteSlot = (pIndex * perPage) + slotIndex;
                                       bool isSkipped = _skippedSlots.contains(absoluteSlot);
                                       bool isUsed = usedSlots.contains(absoluteSlot);
                                       
@@ -420,27 +528,41 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
 
   void _openPdfPreview() async {
     AppOverlay.showLoader(context, "Rendering Labels... (Please Wait)");
-    
+
     try {
       final queue = _labelItems.map((e) => MapEntry(e, e.stock.toInt())).toList();
-      final bytes = await LabelPdfService.generateSt21Sheet(
+      final bytes = await LabelPdfService.generateLabelSheet(
         queue: queue,
+        preset: _activePreset,
+        printerType: _printerType,
         skippedSlots: _skippedSlots,
-        topMarginMm: double.tryParse(_tm.text) ?? 15.15,
-        leftMarginMm: double.tryParse(_lm.text) ?? 7.25,
+        topMarginMm: double.tryParse(_tm.text) ?? _activePreset.defaultTopMarginMm,
+        leftMarginMm: double.tryParse(_lm.text) ?? _activePreset.defaultLeftMarginMm,
+        showCutBorders: _showCutBorders,
       );
-      
+
       if (mounted) AppOverlay.hideLoader(context);
-      
+
+      final pageFormat = PdfPageFormat(
+        _activePreset.pageWidthMm * PdfPageFormat.mm,
+        _activePreset.pageHeightMm * PdfPageFormat.mm,
+      );
+
       if (mounted) {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Full Label Sheet Preview')),
-          body: PdfPreview(
-            build: (format) async => bytes,
-            useActions: true,
-            canChangePageFormat: false,
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => Scaffold(
+              appBar: AppBar(title: Text('Preview — ${_activePreset.shortName}')),
+              body: PdfPreview(
+                build: (format) async => bytes,
+                initialPageFormat: pageFormat,
+                useActions: true,
+                canChangePageFormat: false,
+              ),
+            ),
           ),
-        )));
+        );
       }
     } catch (e) {
       if (mounted) AppOverlay.hideLoader(context);
@@ -452,15 +574,22 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
     if (_labelItems.isEmpty) return;
     AppOverlay.showLoader(context, "Rendering & Sending to Printer...");
     try {
-      final bytes = await LabelPdfService.generateSt21Sheet(
-        queue: _labelItems.map((e) => MapEntry(e, e.stock.toInt())).toList(), 
+      final bytes = await LabelPdfService.generateLabelSheet(
+        queue: _labelItems.map((e) => MapEntry(e, e.stock.toInt())).toList(),
+        preset: _activePreset,
+        printerType: _printerType,
         skippedSlots: _skippedSlots,
-        topMarginMm: double.tryParse(_tm.text) ?? 15.15, 
-        leftMarginMm: double.tryParse(_lm.text) ?? 7.25,
+        topMarginMm: double.tryParse(_tm.text) ?? _activePreset.defaultTopMarginMm,
+        leftMarginMm: double.tryParse(_lm.text) ?? _activePreset.defaultLeftMarginMm,
+        showCutBorders: _showCutBorders,
       );
       if (!mounted) return;
       AppOverlay.hideLoader(context);
-      await LabelPdfService.printDirect(bytes);
+      await LabelPdfService.printPdf(
+        bytes,
+        preset: _activePreset,
+        preferredPrinterName: _selectedPrinterName,
+      );
     } catch (e) {
       if (mounted) AppOverlay.hideLoader(context);
       debugPrint("Print Error: $e");
@@ -518,10 +647,13 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Live Selected Preview (ST-21 Size)', style: TextStyle(fontWeight: FontWeight.bold)),
+        Text(
+          'Live Preview (${_activePreset.shortName})',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 8),
         AspectRatio(
-          aspectRatio: 63.5 / 38.1,
+          aspectRatio: _activePreset.aspectRatio.clamp(0.5, 3.0),
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -564,29 +696,33 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
                         _activeItem!.secret.isNotEmpty ? '${_activeItem!.codeType}-${_activeItem!.secret}' : _activeItem!.codeType, 
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)
                       ),
-                      const Spacer(),
                       Expanded(
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.only(top: 4),
-                          child: _activeItem!.format == 'QR'
-                              ? Center(
-                                  child: bw.BarcodeWidget(
-                                    barcode: bw.Barcode.qrCode(),
-                                    data: '${_activeItem!.name} | ${_activeItem!.codeType}-${_activeItem!.secret}',
-                                    width: 54,
-                                    height: 54,
-                                  ),
-                                )
-                              : Center(
-                                  child: bw.BarcodeWidget(
-                                    barcode: bw.Barcode.code128(),
-                                    data: _activeItem!.name.trim().isNotEmpty ? _activeItem!.name.trim() : 'Sample Item Name',
-                                    drawText: true,
-                                    style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold),
-                                    height: 42,
-                                  ),
-                                ),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final maxH = (constraints.maxHeight - 4).clamp(18.0, 60.0);
+                            return Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.only(top: 4),
+                              child: _activeItem!.format == 'QR'
+                                  ? Center(
+                                      child: bw.BarcodeWidget(
+                                        barcode: bw.Barcode.qrCode(),
+                                        data: '${_activeItem!.name} | ${_activeItem!.codeType}-${_activeItem!.secret}',
+                                        width: maxH,
+                                        height: maxH,
+                                      ),
+                                    )
+                                  : Center(
+                                      child: bw.BarcodeWidget(
+                                        barcode: bw.Barcode.code128(),
+                                        data: _activeItem!.name.trim().isNotEmpty ? _activeItem!.name.trim() : 'Sample Item Name',
+                                        drawText: maxH >= 28,
+                                        style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold),
+                                        height: maxH,
+                                      ),
+                                    ),
+                            );
+                          },
                         ),
                       )
                     ],
@@ -764,6 +900,103 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
             ],
             const SizedBox(height: 12),
 
+            // Sticker Sheet Type & Printer Quick Selector Bar
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                border: Border.all(color: const Color(0xFFCBD5E1)),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: isMobile
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DropdownButtonFormField<String>(
+                          key: ValueKey('m_sheet_${_activePreset.id}'),
+                          isExpanded: true,
+                          initialValue: _activePreset.id,
+                          decoration: const InputDecoration(
+                            labelText: 'Sticker Sheet / Roll',
+                            isDense: true,
+                            border: OutlineInputBorder(),
+                            fillColor: Colors.white,
+                            filled: true,
+                          ),
+                          items: LabelSheetPresets.all
+                              .map((p) => DropdownMenuItem<String>(
+                                    value: p.id,
+                                    child: Text(p.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
+                                  ))
+                              .toList(),
+                          onChanged: _selectPresetById,
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                icon: const Icon(Icons.print_rounded, size: 16),
+                                label: Text('Printer: ${_printerType.shortLabel}', overflow: TextOverflow.ellipsis),
+                                onPressed: _openSheetAndPrinterDialog,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            FilledButton.tonalIcon(
+                              icon: const Icon(Icons.star_rounded, size: 16),
+                              label: const Text('Default'),
+                              onPressed: _saveCurrentAsDefault,
+                            ),
+                          ],
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: DropdownButtonFormField<String>(
+                            key: ValueKey('d_sheet_${_activePreset.id}'),
+                            isExpanded: true,
+                            initialValue: _activePreset.id,
+                            decoration: const InputDecoration(
+                              labelText: 'Sticker Sheet / Roll',
+                              isDense: true,
+                              border: OutlineInputBorder(),
+                              fillColor: Colors.white,
+                              filled: true,
+                            ),
+                            items: LabelSheetPresets.all
+                                .map((p) => DropdownMenuItem<String>(
+                                      value: p.id,
+                                      child: Text(p.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
+                                    ))
+                                .toList(),
+                            onChanged: _selectPresetById,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.print_rounded, size: 17),
+                          label: Text(
+                            _selectedPrinterName.isNotEmpty
+                                ? _selectedPrinterName
+                                : 'Printer: ${_printerType.shortLabel}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          onPressed: _openSheetAndPrinterDialog,
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton.tonalIcon(
+                          icon: const Icon(Icons.star_rounded, size: 17),
+                          label: const Text('Set Default'),
+                          onPressed: _saveCurrentAsDefault,
+                        ),
+                      ],
+                    ),
+            ),
+            const SizedBox(height: 10),
+
             Wrap(
               spacing: 8.0,
               runSpacing: 8.0,
@@ -906,7 +1139,7 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
                 AppBrandLogo.emblem(size: isMobile ? 26 : 30),
                 const SizedBox(width: 10),
                 Text(
-                  isMobile ? 'Label Maker' : 'Label Maker Pro (ST-21)',
+                  isMobile ? 'Label Maker' : 'Label Maker Pro (${_activePreset.shortName})',
                   style: TextStyle(fontSize: isMobile ? 17 : 19, fontWeight: FontWeight.bold),
                 ),
               ],
@@ -966,7 +1199,7 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6.0),
                         child: Text(
-                          'Payload: $total labels | ${_skippedSlots.length} dead slots',
+                          'Payload: $total labels | ${_activePreset.shortName} • ${_printerType.shortLabel} | ${_skippedSlots.length} dead slots',
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.blue),
                         ),
                       ),
@@ -988,7 +1221,7 @@ class _LabelMakerScreenState extends State<LabelMakerScreen> {
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 8.0),
                               child: Text(
-                                'Total Payload: $total labels | ${_skippedSlots.length} dead slots marked | Click "Configure Layout" to see exact sheets',
+                                'Total Payload: $total labels | Sheet: ${_activePreset.shortName} (${_printerType.shortLabel}) | ${_skippedSlots.length} dead slots marked',
                                 style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
                               ),
                             ),
