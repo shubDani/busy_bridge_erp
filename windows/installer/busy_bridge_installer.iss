@@ -4,7 +4,7 @@
 #define MyAppName "BusyBridge ERP"
 #define MyAppVersion "1.3.1"
 #define MyAppPublisher "shubDani (BusyBridge ERP)"
-#define MyAppURL "https://github.com/your-username/busy_bridge_erp"
+#define MyAppURL "https://github.com/shubDani/busy_bridge_erp"
 #define MyAppExeName "busy_bridge_erp.exe"
 
 [Setup]
